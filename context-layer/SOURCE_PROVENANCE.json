@@ -1,7 +1,7 @@
 {
   "sources": [
     {
-      "path": "02_sources/company/ceo-email-launch-request.md",
+      "path": "02-Sources/company/ceo-email-launch-request.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "context/ceo-email-launch-request.md",
@@ -9,7 +9,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "02_sources/company/customer-notes.md",
+      "path": "02-Sources/company/customer-notes.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "context/customer-notes.md",
@@ -17,7 +17,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "02_sources/company/launch-goal.md",
+      "path": "02-Sources/company/launch-goal.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "context/launch-goal.md",
@@ -25,7 +25,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "04_canonical_context/company-profile.md",
+      "path": "01-Context/reference/company-profile.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "context/company-profile.md",
@@ -33,7 +33,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "04_canonical_context/product-overview.md",
+      "path": "01-Context/reference/product-overview.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "context/product-overview.md",
@@ -41,7 +41,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "04_canonical_context/people/nadya-orlova.md",
+      "path": "01-Context/reference/people/nadya-orlova.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "context/people/nadya-orlova.md",
@@ -49,7 +49,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "04_canonical_context/policies/company-ai-rules.md",
+      "path": "01-Context/reference/policies/company-ai-rules.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "policies/company-ai-rules.md",
@@ -57,7 +57,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "04_canonical_context/policies/output-rules.md",
+      "path": "01-Context/reference/policies/output-rules.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "policies/output-rules.md",
@@ -65,7 +65,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "02_sources/inputs/approved-launch-goal.md",
+      "path": "02-Sources/inputs/approved-launch-goal.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "workflows/weekly-launch-update/inputs/approved-launch-goal.md",
@@ -73,7 +73,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "02_sources/inputs/current-week-notes.md",
+      "path": "02-Sources/inputs/current-week-notes.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "workflows/weekly-launch-update/inputs/current-week-notes.md",
@@ -81,7 +81,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "02_sources/inputs/previous-decisions.md",
+      "path": "02-Sources/inputs/previous-decisions.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "workflows/weekly-launch-update/inputs/previous-decisions.md",
@@ -89,7 +89,7 @@
       "transformation": "relocation only"
     },
     {
-      "path": "02_sources/inputs/customer-signals.md",
+      "path": "02-Sources/inputs/customer-signals.md",
       "origin_repository": "https://github.com/densmirnov/acme-labs",
       "origin_commit": "b4f82d219dd988ecc00c1153692e13fe3ef5b5f0",
       "origin_path": "workflows/weekly-launch-update/inputs/customer-signals.md",

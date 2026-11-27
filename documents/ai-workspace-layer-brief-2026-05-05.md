@@ -11,8 +11,8 @@
 
 Шаблоны `templates/workspace/process-brief.md`, `templates/workspace/result-rules.md` и папка `templates/workspace/context/` на момент прогона были пустыми. В качестве фактического контекста использовались:
 
-- `context-layer/02_sources/company/ceo-email-launch-request.md` — постановка задачи от CEO от 2026-04-29;
-- `context-layer/04_canonical_context/company-profile.md`, `context-layer/04_canonical_context/product-overview.md`, `context-layer/02_sources/company/launch-goal.md`, `context-layer/02_sources/company/customer-notes.md`;
+- `context-layer/02-Sources/company/ceo-email-launch-request.md` — постановка задачи от CEO от 2026-04-29;
+- `context-layer/01-Context/reference/company-profile.md`, `context-layer/01-Context/reference/product-overview.md`, `context-layer/02-Sources/company/launch-goal.md`, `context-layer/02-Sources/company/customer-notes.md`;
 - `README.md` корня репозитория.
 
 Имена клиентов обезличены (Клиент A / B / C), как просил CEO.
