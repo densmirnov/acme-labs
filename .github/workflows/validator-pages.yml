@@ -1,0 +1,42 @@
+name: Publish risk card validator
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/risk-card-validator/**
+      - .github/workflows/validator-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare static page
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p _site
+          cp tools/risk-card-validator/index.html tools/risk-card-validator/styles.css tools/risk-card-validator/app.js _site/
+          sed -i "s/__COMMIT_SHA__/$SOURCE_SHA/g" _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

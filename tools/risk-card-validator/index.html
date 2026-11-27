@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Учебный валидатор карточки риска ACME Labs. Проверьте поле основания и сверьте вывод с исходной заметкой.">
+  <title>Карточка риска · ACME Labs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="https://github.com/densmirnov/acme-labs">ACME LABS</a>
+    <span>Практикум AI Mindset</span>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">Учебный инструмент</p>
+      <h1>Карточка риска</h1>
+      <p class="lead">Проверьте заполнение поля «Основание», затем сверьте вывод с источником.</p>
+    </div>
+    <div class="workspace">
+      <section aria-labelledby="card-heading">
+        <div class="section-heading"><h2 id="card-heading">Ваша карточка</h2><button id="clear" class="text-button" type="button">Очистить</button></div>
+        <div class="examples" aria-label="Учебные примеры">
+          <button id="example-filled" type="button" class="secondary">Пример с основанием</button>
+          <button id="example-empty" type="button" class="secondary">Пример без основания</button>
+        </div>
+        <form id="risk-form" novalidate>
+          <div class="field">
+            <label for="risk">Риск</label>
+            <textarea id="risk" name="risk" rows="2">Проверка границ данных может задержаться.</textarea>
+          </div>
+          <div class="field basis-field">
+            <label for="basis">Основание <span class="required">Обязательное поле</span></label>
+            <p class="hint" id="basis-hint">Укажите фрагмент, документ и место, по которому можно проверить вывод.</p>
+            <textarea id="basis" name="basis" rows="3" required aria-describedby="basis-hint basis-error">«Владелец проверки data boundaries пока не назначен.» Заметки инженеров за 18–22 мая 2026 года, строка 11.</textarea>
+            <p class="field-error" id="basis-error" hidden>Поле «Основание» пустое. Добавьте подтверждающий фрагмент и укажите источник.</p>
+          </div>
+          <div class="field">
+            <label for="consequence">Возможное последствие</label>
+            <textarea id="consequence" name="consequence" rows="2">Команде может потребоваться пересмотреть срок внешнего показа.</textarea>
+          </div>
+          <div class="field">
+            <label for="next-step">Следующий шаг</label>
+            <textarea id="next-step" name="nextStep" rows="2">Уточнить, кто возьмет проверку до решения о внешнем показе.</textarea>
+          </div>
+          <button class="primary" type="submit">Проверить форму</button>
+          <div id="result" class="result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+        </form>
+      </section>
+      <aside aria-labelledby="source-heading">
+        <p class="eyebrow">Источник для сверки</p>
+        <h2 id="source-heading">Заметки инженеров</h2>
+        <p class="source-meta">18–22 мая 2026 года · строка 11</p>
+        <blockquote>Владелец проверки data boundaries пока не назначен.</blockquote>
+        <a class="source-link" href="https://github.com/densmirnov/acme-labs/blob/main/context-layer/02-Sources/inputs/current-week-notes.md#L11">Открыть исходную заметку</a>
+        <div class="review">
+          <h3>После проверки формы</h3>
+          <p>Найдите в заметке основание для утверждения карточки. Проверьте, что факт, возможное последствие и предложенный шаг сохраняют свой смысл.</p>
+        </div>
+        <p class="privacy">Проверка выполняется в браузере. Введенный текст остается на этой странице.</p>
+      </aside>
+    </div>
+  </main>
+  <footer>
+    <a href="https://github.com/densmirnov/acme-labs/tree/main/tools/risk-card-validator">Исходники и правило проверки</a>
+    <span>Версия <a id="version" href="https://github.com/densmirnov/acme-labs">__COMMIT_SHA__</a></span>
+  </footer>
+</body>
+</html>
