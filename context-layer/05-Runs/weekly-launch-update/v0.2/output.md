@@ -1,6 +1,6 @@
 # Weekly Launch Update — версия 0.2
 
-Контракт: [`workflow-contract.md`](../../../../workflows/weekly-launch-update/workflow-contract.md)
+Контракт: [`workflow-contract.md`](../../../04-Tasks/weekly-launch-update/workflow-contract.md)
 
 Период: 18–22 мая 2026 года.
 

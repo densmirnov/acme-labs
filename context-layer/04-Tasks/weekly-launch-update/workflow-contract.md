@@ -12,17 +12,17 @@
 
 ## Предусловия
 
-- доступен утверждённый `../../context-layer/02-Sources/inputs/approved-launch-goal.md`;
+- доступен утверждённый `../../02-Sources/inputs/approved-launch-goal.md`;
 - есть заметки текущей недели;
 - доступен список решений прошлого цикла;
 - клиентские сигналы обезличены.
 
 ## Обязательные входы
 
-1. `../../context-layer/02-Sources/inputs/approved-launch-goal.md`
-2. `../../context-layer/02-Sources/inputs/current-week-notes.md`
-3. `../../context-layer/02-Sources/inputs/previous-decisions.md`
-4. `../../context-layer/02-Sources/inputs/customer-signals.md`
+1. `../../02-Sources/inputs/approved-launch-goal.md`
+2. `../../02-Sources/inputs/current-week-notes.md`
+3. `../../02-Sources/inputs/previous-decisions.md`
+4. `../../02-Sources/inputs/customer-signals.md`
 
 ## Приоритет источников
 
@@ -67,9 +67,9 @@
 
 ## Результат
 
-Новый черновик: `../../context-layer/05-Runs/weekly-launch-update/<run-id>/output.md`.
+Новый черновик: `../../05-Runs/weekly-launch-update/<run-id>/output.md`.
 
-[Сохранённый результат версии 0.2](../../context-layer/05-Runs/weekly-launch-update/v0.2/output.md) — отдельная историческая запись; при повторе он не перезаписывается.
+[Сохранённый результат версии 0.2](../../05-Runs/weekly-launch-update/v0.2/output.md) — отдельная историческая запись; при повторе он не перезаписывается.
 
 ## Критерии качества
 
@@ -105,6 +105,6 @@
 
 ## Хранение
 
-- результаты прогонов: `../../context-layer/05-Runs/weekly-launch-update/<run-id>/output.md`;
-- входы прогона: `../../context-layer/02-Sources/inputs/`;
-- наблюдение и версия: `../../context-layer/05-Runs/weekly-launch-update/run-log.md`.
+- результаты прогонов: `../../05-Runs/weekly-launch-update/<run-id>/output.md`;
+- входы прогона: `../../02-Sources/inputs/`;
+- наблюдение и версия: `../../05-Runs/weekly-launch-update/run-log.md`.

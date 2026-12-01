@@ -8,7 +8,7 @@
 
 ## Прочитать
 
-1. [Инструкции слоя](../AGENTS.md) и [контракт процесса](../../workflows/weekly-launch-update/workflow-contract.md).
+1. [Инструкции слоя](../AGENTS.md) и [контракт процесса](weekly-launch-update/workflow-contract.md).
 2. [Правила ИИ S5](../01-Context/reference/policies/company-ai-rules.md) и [формат результата S6](../01-Context/reference/policies/output-rules.md).
 3. [Утверждённую цель S1](../02-Sources/inputs/approved-launch-goal.md).
 4. [Заметки недели S2](../02-Sources/inputs/current-week-notes.md).

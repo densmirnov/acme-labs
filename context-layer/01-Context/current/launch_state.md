@@ -36,6 +36,6 @@
 
 ## Подготовка следующего обновления
 
-Надя ведёт [Weekly Launch Update](../../../workflows/weekly-launch-update/README.md) с открытыми решениями для CEO. Для подготовки доступны [пакет контекста](../../04-Tasks/weekly_launch_update.md) и [история процесса](../../05-Runs/weekly-launch-update/run-log.md).
+Надя ведёт [Weekly Launch Update](../../04-Tasks/weekly-launch-update/README.md) с открытыми решениями для CEO. Для подготовки доступны [пакет контекста](../../04-Tasks/weekly_launch_update.md) и [история процесса](../../05-Runs/weekly-launch-update/run-log.md).
 
 После новых решений или данных следующего периода обновить эту сводку по [порядку ведения контекста](../cards/02_context_layer_blueprint.md#обновление-общей-основы). Выполненные действия подтверждаются источниками; запись следующего шага сама по себе не меняет статус.

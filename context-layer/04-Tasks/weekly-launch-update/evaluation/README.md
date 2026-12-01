@@ -16,7 +16,7 @@
 | [Сводка для команды](demo-artifact.md) | Проблема, изменение, результат и ограничения |
 | [Бэклог](automation-backlog.md) | Следующие проверки и технические шаги |
 
-Версии относятся к контрактам workflow: [0.1](../../workflows/weekly-launch-update/workflow-contract-v0.1.md) и [0.2](../../workflows/weekly-launch-update/workflow-contract.md).
+Версии относятся к контрактам workflow: [0.1](../workflow-contract-v0.1.md) и [0.2](../workflow-contract.md).
 
 ## Новая серия
 

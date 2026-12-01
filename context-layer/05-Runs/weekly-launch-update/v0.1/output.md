@@ -1,6 +1,6 @@
 # Weekly Launch Update — версия 0.1
 
-Контракт: [`workflow-contract-v0.1.md`](../../../../workflows/weekly-launch-update/workflow-contract-v0.1.md)
+Контракт: [`workflow-contract-v0.1.md`](../../../04-Tasks/weekly-launch-update/workflow-contract-v0.1.md)
 
 ## Статус
 

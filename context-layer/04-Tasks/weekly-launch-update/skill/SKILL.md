@@ -106,7 +106,7 @@ The update is good if:
 
 Consult these files when more detail is needed:
 
-- `../../workflows/weekly-launch-update/workflow-contract.md` — source workflow and control logic used in ACME Labs.
+- `../workflow-contract.md` — source workflow and control logic used in ACME Labs.
 - `references/rubric.md` — detailed quality rubric for evaluating outputs.
 - `references/openapi-usage.md` — when and how an OpenAPI file belongs in a skill package.
 - `examples/normal-week.md` — example input and output for a normal launch week.

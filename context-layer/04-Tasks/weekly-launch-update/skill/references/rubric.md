@@ -1,6 +1,6 @@
 # Quality Rubric
 
-Before scoring, check `../../../evaluations/weekly-launch-update/hard-gates.md`. A failed gate cannot be compensated by points.
+Before scoring, check `../../evaluation/hard-gates.md`. A failed gate cannot be compensated by points.
 
 Score each criterion from 0 to 2.
 
