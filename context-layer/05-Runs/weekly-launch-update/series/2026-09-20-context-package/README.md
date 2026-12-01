@@ -6,10 +6,10 @@
 
 | Выполнение | Входов | Ответ | Наблюдение | Длительность CLI |
 |---|---:|---|---|---:|
-| baseline | 0 | [Запрос данных](baseline/output.md) | Факты не выдуманы | 17,579 с |
-| documents-only | 4 | [Черновик](documents-only/output.md) | Контрольная дата и условия показа сохранены; 1 августа не упомянуто | 30,212 с |
-| with-rules | 12 | [Черновик до правки](with-rules/output.md) | Даты и полномочия разделены; кликабельных оснований нет | 40,641 с |
-| repeat-after-change | 12 | [Черновик после правки](repeat-after-change/output.md) | Содержание сохранено; 12 ссылок на первичные входы | 46,263 с |
+| baseline | 0 | [Запрос данных](../../2026-09-20-baseline/output.md) | Факты не выдуманы | 17,579 с |
+| documents-only | 4 | [Черновик](../../2026-09-20-documents-only/output.md) | Контрольная дата и условия показа сохранены; 1 августа не упомянуто | 30,212 с |
+| with-rules | 12 | [Черновик до правки](../../2026-09-20-with-rules/output.md) | Даты и полномочия разделены; кликабельных оснований нет | 40,641 с |
+| repeat-after-change | 12 | [Черновик после правки](../../2026-09-20-repeat-after-change/output.md) | Содержание сохранено; 12 ссылок на первичные входы | 46,263 с |
 
 Длительность CLI включает его накладные расходы и не измеряет человеческую работу. Исходные документы уже содержали ограничения; корректный ответ на их основе возможен без дополнительного пакета.
 
@@ -23,10 +23,10 @@
 
 | Выполнение | Запрос | Входы и хеши | Квитанция | События |
 |---|---|---|---|---|
-| baseline | [prompt.txt](baseline/prompt.txt) | [Манифест](baseline/input-manifest.json) | [receipt.json](baseline/receipt.json) | [JSONL](baseline/events.jsonl) |
-| documents-only | [prompt.txt](documents-only/prompt.txt) | [Манифест](documents-only/input-manifest.json) | [receipt.json](documents-only/receipt.json) | [JSONL](documents-only/events.jsonl) |
-| with-rules | [prompt.txt](with-rules/prompt.txt) | [Манифест](with-rules/input-manifest.json) | [receipt.json](with-rules/receipt.json) | [JSONL](with-rules/events.jsonl) |
-| repeat-after-change | [prompt.txt](repeat-after-change/prompt.txt) | [Манифест](repeat-after-change/input-manifest.json) | [receipt.json](repeat-after-change/receipt.json) | [JSONL](repeat-after-change/events.jsonl) |
+| baseline | [prompt.txt](../../2026-09-20-baseline/prompt.txt) | [Манифест](../../2026-09-20-baseline/input-manifest.json) | [receipt.json](../../2026-09-20-baseline/receipt.json) | [JSONL](../../2026-09-20-baseline/events.jsonl) |
+| documents-only | [prompt.txt](../../2026-09-20-documents-only/prompt.txt) | [Манифест](../../2026-09-20-documents-only/input-manifest.json) | [receipt.json](../../2026-09-20-documents-only/receipt.json) | [JSONL](../../2026-09-20-documents-only/events.jsonl) |
+| with-rules | [prompt.txt](../../2026-09-20-with-rules/prompt.txt) | [Манифест](../../2026-09-20-with-rules/input-manifest.json) | [receipt.json](../../2026-09-20-with-rules/receipt.json) | [JSONL](../../2026-09-20-with-rules/events.jsonl) |
+| repeat-after-change | [prompt.txt](../../2026-09-20-repeat-after-change/prompt.txt) | [Манифест](../../2026-09-20-repeat-after-change/input-manifest.json) | [receipt.json](../../2026-09-20-repeat-after-change/receipt.json) | [JSONL](../../2026-09-20-repeat-after-change/events.jsonl) |
 
 CLI: `codex-cli 0.154.0`. Настроенная модель: `gpt-6-astra`, effort `high`; фактический backend model ID потоком не сообщён. Входы передавались текстом в отдельных сессиях, память и интеграции отключены. В событиях нет вызовов инструментов.
 

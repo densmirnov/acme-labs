@@ -4,8 +4,8 @@
 
 | Выполнение | Входов | Ответ | Наблюдение | Длительность CLI |
 |---|---:|---|---|---:|
-| report-before-change | 12 | [До правки](report-before-change/output.md) | Есть основания и последствия; реакция при неготовности демо и ответственность не выделены последовательно | 94,762 с |
-| report-after-change | 12 | [После правки](report-after-change/output.md) | У двух рисков есть предложения на текущий момент и при реализации риска, указан следующий участник или пробел | 99,485 с |
+| report-before-change | 12 | [До правки](../../2026-09-21-report-before-change/output.md) | Есть основания и последствия; реакция при неготовности демо и ответственность не выделены последовательно | 94,762 с |
+| report-after-change | 12 | [После правки](../../2026-09-21-report-after-change/output.md) | У двух рисков есть предложения на текущий момент и при реализации риска, указан следующий участник или пробел | 99,485 с |
 
 ## Изменение и проверка
 
@@ -19,11 +19,11 @@
 
 | Выполнение | Запрос | Фактические входы | Квитанция | События |
 |---|---|---|---|---|
-| report-before-change | [prompt.txt](report-before-change/prompt.txt) | [Манифест](report-before-change/input-manifest.json) | [receipt.json](report-before-change/receipt.json) | [JSONL](report-before-change/events.jsonl) |
-| report-after-change | [prompt.txt](report-after-change/prompt.txt) | [Манифест](report-after-change/input-manifest.json) | [receipt.json](report-after-change/receipt.json) | [JSONL](report-after-change/events.jsonl) |
+| report-before-change | [prompt.txt](../../2026-09-21-report-before-change/prompt.txt) | [Манифест](../../2026-09-21-report-before-change/input-manifest.json) | [receipt.json](../../2026-09-21-report-before-change/receipt.json) | [JSONL](../../2026-09-21-report-before-change/events.jsonl) |
+| report-after-change | [prompt.txt](../../2026-09-21-report-after-change/prompt.txt) | [Манифест](../../2026-09-21-report-after-change/input-manifest.json) | [receipt.json](../../2026-09-21-report-after-change/receipt.json) | [JSONL](../../2026-09-21-report-after-change/events.jsonl) |
 
 CLI — `codex-cli 0.154.0`; настроенная модель — `gpt-6-astra`, effort `xhigh`. Поток событий не сообщает фактический backend model ID. Входы передавались текстом в отдельных сессиях, память и интеграции были отключены; вызовов инструментов в событиях нет.
 
 При переносе сверены хеши запросов, ответов и всех входов; ответы совпадают с сообщениями в событиях. Квитанции экспортированы без локальных путей и отпечатка пользовательской конфигурации, с хешем исходных метаданных и перечнем исключённых полей. Запросы, входы, ответы и события не редактировались.
 
-Предыдущая [серия 20 сентября](../2026-09-20/README.md) проверяла достаточность входов и ссылки на основания. Её условия и результаты учитываются отдельно.
+Предыдущая [серия 20 сентября](../2026-09-20-context-package/README.md) проверяла достаточность входов и ссылки на основания. Её условия и результаты учитываются отдельно.

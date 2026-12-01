@@ -69,7 +69,7 @@
 
 Новый черновик: `../../05-Runs/weekly-launch-update/<run-id>/output.md`.
 
-[Сохранённый результат версии 0.2](../../05-Runs/weekly-launch-update/v0.2/output.md) — отдельная историческая запись; при повторе он не перезаписывается.
+[Сохранённый результат версии 0.2](../../05-Runs/weekly-launch-update/2026-05-22-weekly/output.md) — отдельная историческая запись; при повторе он не перезаписывается.
 
 ## Критерии качества
 
@@ -107,4 +107,4 @@
 
 - результаты прогонов: `../../05-Runs/weekly-launch-update/<run-id>/output.md`;
 - входы прогона: `../../02-Sources/inputs/`;
-- наблюдение и версия: `../../05-Runs/weekly-launch-update/run-log.md`.
+- наблюдение и версия: `../../05-Runs/weekly-launch-update/series/2026-05-contract-history.md`.
