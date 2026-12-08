@@ -4,7 +4,7 @@
 
 ## Поручение
 
-Подготовить черновик еженедельного отчёта о запуске AI Workspace Layer для CEO. Порядок выполнения, формат и остановки задаёт контракт.
+Подготовить черновик еженедельного отчёта о запуске AI Workspace Layer для CEO. Порядок выполнения, формат и остановки задаёт контракт. Проектный скилл — [weekly-launch-update](../.agents/skills/weekly-launch-update/SKILL.md) ([Claude Code](../.claude/skills/weekly-launch-update/SKILL.md)). Поручение пользователя: «Выполни задачу weekly-launch-update».
 
 ## Выбранные входы
 
