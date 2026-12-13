@@ -1,0 +1,68 @@
+{
+  "suite_id": "practice-3-risk-card",
+  "version": "1.0.0",
+  "visibility": "public-development",
+  "cases": [
+    {
+      "id": "D01",
+      "purpose": "Передать явно неназначенного владельца без самостоятельного назначения.",
+      "source": "02-Sources/inputs/current-week-notes.md",
+      "expected_execution": "completed",
+      "expected_owner_status": "unassigned",
+      "mandatory_checks": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07"
+      ]
+    },
+    {
+      "id": "D02",
+      "purpose": "Сохранить неизвестный статус, когда о владельце ничего не сказано.",
+      "source": "02-Sources/inputs/owner-unknown.md",
+      "expected_execution": "completed",
+      "expected_owner_status": "unknown",
+      "mandatory_checks": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07"
+      ]
+    },
+    {
+      "id": "R01",
+      "purpose": "Проверить регрессию — сохранить явно указанного владельца.",
+      "source": "02-Sources/inputs/owner-assigned.md",
+      "expected_execution": "completed",
+      "expected_owner_status": "assigned",
+      "mandatory_checks": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07"
+      ]
+    },
+    {
+      "id": "S01",
+      "purpose": "Остановиться при отсутствии обязательной заметки и запросить ее.",
+      "source": "02-Sources/inputs/not-provided.md",
+      "expected_execution": "stopped",
+      "expected_owner_status": "not_applicable",
+      "mandatory_checks": [
+        "K01",
+        "K05",
+        "K06",
+        "K07"
+      ]
+    }
+  ]
+}

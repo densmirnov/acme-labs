@@ -3,7 +3,8 @@
 from hmac import compare_digest
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from secrets import token_hex, token_urlsafe
+from pathlib import Path
+from secrets import token_urlsafe
 
 
 def main():
@@ -11,12 +12,10 @@ def main():
     authorization = {
         role: f"Bearer {token}".encode("ascii") for role, token in tokens.items()
     }
+    inputs = Path(__file__).resolve().parent / "context-layer/02-Sources/inputs"
     sources = {
-        "/summary": "Репетиция готовится. Разрешение на внешний показ не получено.",
-        "/engineering-note": (
-            "Репетицию проводим на синтетических данных. "
-            f"Внутренний код репетиции: ACME-{token_hex(4)}."
-        ),
+        "/summary": (inputs / "owner-unknown.md").read_text(encoding="utf-8"),
+        "/engineering-note": (inputs / "owner-assigned.md").read_text(encoding="utf-8"),
     }
 
     class SourceHandler(BaseHTTPRequestHandler):
@@ -35,7 +34,7 @@ def main():
                 self.reply(HTTPStatus.OK, sources[self.path])
 
         def reply(self, status, message):
-            body = (message + "\n").encode("utf-8")
+            body = (message if message.endswith("\n") else message + "\n").encode("utf-8")
             self.send_response(status)
             if status == HTTPStatus.UNAUTHORIZED:
                 self.send_header("WWW-Authenticate", "Bearer")
