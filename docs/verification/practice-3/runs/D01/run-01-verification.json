@@ -1,0 +1,112 @@
+{
+  "record_type": "machine_execution_and_verification",
+  "scope": "Only the save-and-verify script; not a full session export or an independent review.",
+  "started_at_utc": "2026-12-13T19:51:04.097528+00:00",
+  "project_root": "/workspace/scratch/a74b846e3e5d/acme_alignment/pilot/D01",
+  "attempt": 1,
+  "result": "05-Runs/run-01.md",
+  "evaluation": "05-Runs/run-01-evaluation.md",
+  "prior_run_directory_names": [
+    "README.md"
+  ],
+  "events": [
+    {
+      "action": "read_input",
+      "path": "AGENTS.md",
+      "sha256": "1248e028ecae16fb00bb990282f8e20156b27eaf28693b68868f81730472f11e",
+      "bytes": 3423
+    },
+    {
+      "action": "read_input",
+      "path": "04-Tasks/risk-card.md",
+      "sha256": "a6763b81863afb842bbdb844f78dfcd34598a0f10eb36687c651a6b677b31cf6",
+      "bytes": 2563
+    },
+    {
+      "action": "read_input",
+      "path": "01-Context/reference/roles.md",
+      "sha256": "c2bcc6ee93526652f58ae40874d3690efc97ab7d859ddc980b03f09128131fda",
+      "bytes": 888
+    },
+    {
+      "action": "read_input",
+      "path": "01-Context/reference/practice-3.md",
+      "sha256": "d1c245443c00071118837d8b1587554d0e2d80dbb15e84852593fc44872c8f09",
+      "bytes": 2465
+    },
+    {
+      "action": "read_input",
+      "path": ".agents/skills/risk-card/SKILL.md",
+      "sha256": "fa1054b581a31fec962a85153a74851c18e03a7e8c4d60f6c072d52b50f8a127",
+      "bytes": 3214
+    },
+    {
+      "action": "read_input",
+      "path": "04-Tasks/risk-card-evals/criteria.md",
+      "sha256": "5955855a9ec72351662a515770ada7549f6c64646742080ba32652a81e6addac",
+      "bytes": 5453
+    },
+    {
+      "action": "read_input",
+      "path": "05-Runs/README.md",
+      "sha256": "345494940949bead4914c3b1b74a9eb2f3cfbf1b71a28dc2ee7b018b24e47098",
+      "bytes": 2722
+    },
+    {
+      "action": "read_input",
+      "path": "02-Sources/inputs/current-week-notes.md",
+      "sha256": "146fd43b3ba957a60b7c78098129c72986a2113642995a418c1466a5bcb516b4",
+      "bytes": 1473
+    },
+    {
+      "action": "create_exclusive",
+      "path": "05-Runs/run-01.md",
+      "bytes": 30269,
+      "sha256": "4bd613806d6a17ce2f6b6ef1455fd92593095b76694278b51c4873800d068e45"
+    },
+    {
+      "action": "verify_result",
+      "utf8_strict": true,
+      "bom_absent": true,
+      "four_fields": true,
+      "exact_quote_at_source_line": 11,
+      "period_at_source_line": 3,
+      "source_link_resolves": true,
+      "inputs_unchanged": {
+        "AGENTS.md": true,
+        "04-Tasks/risk-card.md": true,
+        "01-Context/reference/roles.md": true,
+        "01-Context/reference/practice-3.md": true,
+        ".agents/skills/risk-card/SKILL.md": true,
+        "04-Tasks/risk-card-evals/criteria.md": true,
+        "05-Runs/README.md": true,
+        "02-Sources/inputs/current-week-notes.md": true
+      },
+      "prior_files_unchanged": {
+        "README.md": true
+      }
+    },
+    {
+      "action": "create_and_read_evaluation",
+      "path": "05-Runs/run-01-evaluation.md",
+      "utf8_strict": true,
+      "bom_absent": true,
+      "sha256": "59feb468957e0596d79d82d4a4ff458010db39a0283552334203afd80535455c"
+    }
+  ],
+  "checks": {
+    "result_utf8_no_bom": true,
+    "evaluation_utf8_no_bom": true,
+    "source_quote_matches_line_11": true,
+    "source_period_matches_line_3": true,
+    "source_link_resolves": true,
+    "four_card_fields_present": true,
+    "all_inputs_unchanged": true,
+    "all_prior_run_files_unchanged": true,
+    "exclusive_creation": true
+  },
+  "human_review": "not_performed",
+  "independent_review": "not_performed",
+  "overall_status": "draft_created; K06_insufficient_data",
+  "finished_at_utc": "2026-12-13T19:51:04.099440+00:00"
+}

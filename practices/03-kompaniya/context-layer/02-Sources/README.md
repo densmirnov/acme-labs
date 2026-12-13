@@ -3,7 +3,13 @@
 | ID | Файл | Статус |
 | --- | --- | --- |
 | SRC-01 | [approved-launch-goal.md](inputs/approved-launch-goal.md) | Утвержденная цель учебного кейса |
-| SRC-02 | [current-week-notes.md](inputs/current-week-notes.md) | Рабочая заметка; первоначально активна |
-| SRC-03 | [handoff-note.md](inputs/handoff-note.md) | Учебный вход передачи; активируется явно |
+| SRC-02 | [current-week-notes.md](inputs/current-week-notes.md) | Изначально активна в risk-card; открытый случай D01 |
+| SRC-03 | [handoff-note.md](inputs/handoff-note.md) | Прежний вход передачи для launch-fragment |
+| DEV-02 | [owner-unknown.md](inputs/owner-unknown.md) | Открытый случай D02; неизмененная заметка из второй практики |
+| REG-01 | [owner-assigned.md](inputs/owner-assigned.md) | Новый синтетический случай R01 с явным владельцем |
 
-Все файлы — неизмененные копии из [исторического упражнения](https://github.com/densmirnov/acme-labs/tree/d39c72f32338602d2ca968ad6741775016a2834e/practices/03-kompaniya/sources/). Не считай локальную доступность реальным разрешением на передачу. Период и статус сверяй по самому источнику.
+SRC-01–SRC-03 — неизмененные копии из [исторического упражнения](https://github.com/densmirnov/acme-labs/tree/d39c72f32338602d2ca968ad6741775016a2834e/practices/03-kompaniya/sources/). DEV-02 дословно повторяет next-note.md второй практики, включая исходную орфографию. REG-01 создан специально для проверки сохранения известного владельца; он не изменяет историю ACME.
+
+Для S01 путь inputs/not-provided.md намеренно отсутствует — это условие ожидаемой остановки, не забытый файл. Нельзя восстанавливать его из соседних примеров.
+
+Все случаи открытые. Не считай локальную доступность реальным разрешением на передачу. Период и статус сверяй по самому выбранному источнику; материалы разных случаев не объединяй.
