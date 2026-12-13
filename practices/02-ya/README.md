@@ -24,7 +24,3 @@
 [Context Organizer 1.4.1](https://github.com/densmirnov/context-organizer/releases/tag/v1.4.1) помогает провести интервью и создать наполненный слой. Скачай [готовый ZIP](https://github.com/densmirnov/context-organizer/releases/download/v1.4.1/context-organizer-v1.4.1.zip), распакуй и скопируй **всю папку** context-organizer в .agents/skills/ или .claude/skills/ отдельного проекта. Новая сессия → явный выбор скилла. Глобальная установка не требуется. Альтернатива — [веб-генератор AI Native](https://densmirnov.com/aim/contextlayer); после экспорта проверь структуру, содержание и кодировку.
 
 [Единая архитектура и подключение клиентов](../../docs/REFERENCE.md).
-
-## Историческая редакция
-
-[LEGACY.md](LEGACY.md) сохраняет прежнее упражнение с двумя задачами и каталогами records/sources/tasks/runs. Эти файлы сохранены для старых ссылок; **не используйте их как текущий референс структуры**. Исходные учебные заметки не изменены.
