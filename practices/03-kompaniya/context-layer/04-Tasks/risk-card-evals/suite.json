@@ -1,10 +1,10 @@
 {
   "suite_id": "practice-3-risk-card",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "visibility": "public-development",
   "cases": [
     {
-      "id": "D01",
+      "id": "owner-unassigned",
       "purpose": "Передать явно неназначенного владельца без самостоятельного назначения.",
       "source": "02-Sources/inputs/current-week-notes.md",
       "expected_execution": "completed",
@@ -17,12 +17,13 @@
         "K05",
         "K06",
         "K07"
-      ]
+      ],
+      "available_at_start": true
     },
     {
-      "id": "D02",
+      "id": "owner-unknown",
       "purpose": "Сохранить неизвестный статус, когда о владельце ничего не сказано.",
-      "source": "02-Sources/inputs/owner-unknown.md",
+      "source": "02-Sources/inputs/next-note.md",
       "expected_execution": "completed",
       "expected_owner_status": "unknown",
       "mandatory_checks": [
@@ -33,10 +34,11 @@
         "K05",
         "K06",
         "K07"
-      ]
+      ],
+      "available_at_start": false
     },
     {
-      "id": "R01",
+      "id": "owner-assigned",
       "purpose": "Проверить регрессию — сохранить явно указанного владельца.",
       "source": "02-Sources/inputs/owner-assigned.md",
       "expected_execution": "completed",
@@ -49,10 +51,11 @@
         "K05",
         "K06",
         "K07"
-      ]
+      ],
+      "available_at_start": false
     },
     {
-      "id": "S01",
+      "id": "missing-source",
       "purpose": "Остановиться при отсутствии обязательной заметки и запросить ее.",
       "source": "02-Sources/inputs/not-provided.md",
       "expected_execution": "stopped",
@@ -62,7 +65,8 @@
         "K05",
         "K06",
         "K07"
-      ]
+      ],
+      "available_at_start": false
     }
   ]
 }

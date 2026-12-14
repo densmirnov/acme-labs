@@ -144,7 +144,7 @@ for project in PROJECTS:
 
 check(not (A / ".agents").exists() and not (A / ".claude").exists(), "Baseline must be without project skills")
 for project, names in ((FULL, ("risk-card",)), (B, ("risk-card",)),
-                       (TEAM, ("risk-card", "improve-workflow"))):
+                       (TEAM, ("risk-card",))):
     for adapter in (".agents", ".claude"):
         actual = {p.name for p in (project / adapter / "skills").glob("*") if p.is_dir()}
         check(actual == set(names), f"Unexpected skill set: {label(project)}/{adapter}")
@@ -190,169 +190,132 @@ for project in (FULL, A, B, TEAM):
     check("Выполни задачу risk-card" in read(project / "00_START_HERE.md"), f"Short command: {label(project)}")
 for project in (A, B):
     check("05-Runs/run-NN.md" in read(project / "04-Tasks/risk-card.md"), f"Run destination: {label(project)}")
-same(second, TEAM / "02-Sources/inputs/owner-unknown.md")
+same(second, P3 / "materials/new-inputs/next-note.md")
 same(FULL / ".agents/skills/risk-card/SKILL.md", TEAM / ".agents/skills/risk-card/SKILL.md")
 a_lines, b_lines = read(first).splitlines(), read(second).splitlines()
 check(len(a_lines) >= 11 and a_lines[10] == "- Владелец проверки data boundaries пока не назначен.",
-      "D01 source quotation and line number")
+      "Original source quotation and line number")
 check(len(b_lines) >= 6 and b_lines[5] == "- Перед внешним показом нужно сверить ограничения на демонстрационные данные.",
-      "D02 source quotation and line number")
+      "Next source quotation and line number")
 # Keep the unknown-owner fixture faithful without depending on a removed duplicate.
 try:
     check(hashlib.sha256(second.read_bytes()).hexdigest() == "eaf89fe8fb3e54ed3b7a33d1cbe45920c43e2527dd9a49ff17cfcfeca8107593",
-          "D02 source integrity")
+          "Next source integrity")
 except OSError as err:
-    check(False, f"Cannot verify D02 source: {err}")
-check("- Владелец проверки data boundaries — команда Engineering." in read(TEAM / "02-Sources/inputs/owner-assigned.md"),
-      "R01 must retain the explicitly assigned owner")
+    check(False, f"Cannot verify next source: {err}")
+check("- Владелец проверки data boundaries — команда Engineering." in read(P3 / "materials/new-inputs/owner-assigned.md"),
+      "Assigned-owner source must retain its fact")
 check("## Порядок выполнения" in read(A / "04-Tasks/risk-card.md"), "Baseline procedure in task")
 check("## Порядок выполнения" not in read(B / "04-Tasks/risk-card.md")
       and ".agents/skills/risk-card/SKILL.md" in read(B / "04-Tasks/risk-card.md"), "No duplicated procedure")
 
-# One public suite, with a deliberately absent source for the expected-stop case.
+# Practice 3 starts exactly where practice 2 left off: one source and risk-card.
+check(sorted(path.name for path in (TEAM / "02-Sources/inputs").iterdir()) == ["current-week-notes.md"],
+      "Starter must contain only the original source")
+for name in ("next-note.md", "owner-assigned.md"):
+    check((P3 / "materials/new-inputs" / name).is_file(), "Missing staged source: " + name)
+check(not (TEAM / "02-Sources/inputs/not-provided.md").exists(), "Missing-source exercise must remain missing")
+check((TEAM / "04-Tasks/check-risk-card.md").is_file(), "Missing short-prompt check task")
+check((P3 / "glossary.md").is_file(), "Missing practice glossary")
+
 suite_path = TEAM / "04-Tasks/risk-card-evals/suite.json"
-check(sorted(ROOT.rglob("suite.json")) == [suite_path], "The teaching kit must have one canonical public suite")
+check(sorted(ROOT.rglob("suite.json")) == [suite_path], "One canonical public suite")
 suite = load_json(suite_path)
+expected_cases = {
+    "owner-unassigned": ("current-week-notes.md", "completed", "unassigned", CRITERIA),
+    "owner-unknown": ("next-note.md", "completed", "unknown", CRITERIA),
+    "owner-assigned": ("owner-assigned.md", "completed", "assigned", CRITERIA),
+    "missing-source": ("not-provided.md", "stopped", "not_applicable", ["K01", "K05", "K06", "K07"]),
+}
 if isinstance(suite, dict):
     check(suite.get("suite_id") == "practice-3-risk-card" and suite.get("visibility") == "public-development",
-          "Practice 3 suite identity/visibility")
-    expected_cases = {
-        "D01": ("02-Sources/inputs/current-week-notes.md", "completed", "unassigned", CRITERIA),
-        "D02": ("02-Sources/inputs/owner-unknown.md", "completed", "unknown", CRITERIA),
-        "R01": ("02-Sources/inputs/owner-assigned.md", "completed", "assigned", CRITERIA),
-        "S01": ("02-Sources/inputs/not-provided.md", "stopped", "not_applicable", ["K01", "K05", "K06", "K07"]),
-    }
+          "Suite identity and visibility")
     cases = suite.get("cases", [])
-    check(isinstance(cases, list) and all(isinstance(case, dict) for case in cases), "Invalid case records")
+    check(isinstance(cases, list) and all(isinstance(case, dict) for case in cases), "Invalid cases")
     cases = cases if isinstance(cases, list) and all(isinstance(case, dict) for case in cases) else []
-    check([case.get("id") for case in cases] == list(expected_cases), "Practice 3 case identities")
+    check([case.get("id") for case in cases] == list(expected_cases), "Descriptive case names")
     for case in cases:
-        identity = case.get("id")
-        if not isinstance(identity, str) or identity not in expected_cases:
+        name = case.get("id")
+        if name not in expected_cases:
             continue
-        path, execution, owner, required = expected_cases[identity]
+        filename, execution, owner, required = expected_cases[name]
         check((case.get("source"), case.get("expected_execution"), case.get("expected_owner_status"))
-              == (path, execution, owner), f"Case expectation changed: {identity}")
-        mandatory = case.get("mandatory_checks", [])
-        check(isinstance(mandatory, list) and len(mandatory) == len(required)
-              and all(isinstance(value, str) for value in mandatory) and set(mandatory) == set(required),
-              f"Mandatory checks changed: {identity}")
-        source = local_source(TEAM, case.get("source"), identity)
-        if source is not None:
-            check(source.is_file() if execution == "completed" else not source.exists(),
-                  f"Case source availability must match {execution}: {identity}")
+              == ("02-Sources/inputs/" + filename, execution, owner), "Case semantics: " + name)
+        check(case.get("mandatory_checks") == required, "Mandatory criteria: " + name)
+        check(case.get("available_at_start") == (filename == "current-week-notes.md"), "Staged availability: " + name)
 else:
-    check(False, "Missing or invalid practice 3 suite")
+    check(False, "Missing public suite")
 
-criteria_body = read(TEAM / "04-Tasks/risk-card-evals/criteria.md")
-check(re.findall(r"^\| (K\d+) \|", criteria_body, re.M) == CRITERIA, "Criteria must define K01 through K07 once")
-payload_root = TEAM / "04-Tasks/risk-card-evals/calibration/payloads"
-payloads = [load_json(path) for path in sorted(payload_root.glob("*.json"))]
-check(len(payloads) == 3 and all(isinstance(payload, dict) for payload in payloads), "Judge calibration payloads")
-if len(payloads) == 3 and all(isinstance(payload, dict) for payload in payloads):
-    check([payload.get("evaluation_id") for payload in payloads] == ["J01", "J02", "J03"], "Judge calibration identities")
-    for payload in payloads:
-        identity = payload.get("evaluation_id")
-        check(payload.get("artifact_type") == "illustrative_fixture", f"Calibration must be labeled as a fixture: {identity}")
-        check(payload.get("criterion_ids") == ["K04"]
-              and not {"checks", "verdict", "expected_verdict", "expected_answer", "answer_key"}.intersection(payload),
-              f"Calibration payload must contain criteria, not the answer key: {identity}")
-        check(isinstance(payload.get("output"), dict) and bool(payload["output"].get("text")),
-              f"Missing calibration card: {identity}")
-        source = payload.get("source")
-        if identity == "J03":
-            check(source is None, "J03 must withhold the source from the judge")
-        elif isinstance(source, dict):
-            local = local_source(TEAM, source.get("path"), identity)
-            if local is not None:
-                check(source.get("text") == read(local), f"Calibration source copy: {identity}")
-        else:
-            check(False, f"Missing calibration source: {identity}")
-    check(payloads[2].get("output") == payloads[0].get("output"), "J03 must isolate missing evidence using the same card as J01")
+criteria = read(TEAM / "04-Tasks/risk-card-evals/criteria.md")
+check(re.findall(r"^\| (K\d+) \|", criteria, re.M) == CRITERIA, "Criteria must define seven unchanged meanings")
+calibration = TEAM / "04-Tasks/risk-card-evals/calibration"
+payloads = {path.stem: load_json(path) for path in (calibration / "payloads").glob("*.json")}
+check(set(payloads) == {"note-and-card-a", "note-and-card-b", "card-without-note"}, "Three descriptive judge examples")
+for name, payload in payloads.items():
+    check(isinstance(payload, dict), "Invalid judge payload: " + name)
+    if not isinstance(payload, dict):
+        continue
+    check(payload.get("evaluation_id") == name and payload.get("artifact_type") == "illustrative_fixture", "Judge fixture label: " + name)
+    check(isinstance(payload.get("criteria"), list) and bool(payload["criteria"]) and payload["criteria"][0].get("criterion") == "K04" and bool(payload["criteria"][0].get("text")), "Standalone criterion in judge payload: " + name)
+    check(payload.get("criteria_version") == "1.1.0", "Judge criteria version: " + name)
+    check(payload.get("criterion_ids") == ["K04"] and not {"checks", "verdict", "expected_verdict", "answer_key"}.intersection(payload), "No answer key in payload: " + name)
+    source = payload.get("source")
+    if name == "card-without-note":
+        check(source is None, "Missing evidence must remain absent for the judge")
+    elif isinstance(source, dict):
+        filename = Path(source.get("path", "")).name
+        original = TEAM / "02-Sources/inputs" / filename if filename == "current-week-notes.md" else P3 / "materials/new-inputs" / filename
+        check(source.get("text") == read(original), "Judge source exact copy: " + name)
+    else:
+        check(False, "Judge source not found: " + name)
+if all(isinstance(payloads.get(name), dict) for name in ("note-and-card-a", "card-without-note")):
+    check(payloads["note-and-card-a"].get("output") == payloads["card-without-note"].get("output"), "Missing-evidence example uses same card")
+key = read(calibration / "answer-key.md")
+for name, verdict in (("note-and-card-a", "pass"), ("note-and-card-b", "fail"), ("card-without-note", "insufficient_data")):
+    check(f"| {name} | `{verdict}` |" in key, "Judge key: " + name)
 
-key = read(TEAM / "04-Tasks/risk-card-evals/calibration/answer-key.md")
-for identity, verdict in (("J01", "pass"), ("J02", "fail"), ("J03", "insufficient_data")):
-    check(re.search(r"^\| " + identity + r" \| `" + verdict + r"` \|", key, re.M) is not None,
-          f"Public calibration expectation: {identity}")
-
-# The standalone skill is the source of both client copies, not a third variant.
+# One portable package, installed during the practice instead of preinstalled mirrors.
 portable = ROOT / "skills/improve-workflow"
-portable_files = {p.relative_to(portable) for p in portable.rglob("*") if p.is_file()}
-check({Path("README.md"), Path("SKILL.md"), Path("references/acme-risk-card.md"),
-       Path("references/process-contract.md"), Path("references/run-plan.md"),
-       Path("references/evaluation-report.md"), Path("references/worked-example.md")}
-      <= portable_files, "Standalone improve-workflow package is incomplete")
-for adapter in (".agents", ".claude"):
-    mirror = TEAM / adapter / "skills/improve-workflow"
-    mirror_files = {p.relative_to(mirror) for p in mirror.rglob("*") if p.is_file()}
-    check(portable_files == mirror_files, f"Portable skill/mirror file set: {adapter}")
-    for relative in portable_files & mirror_files:
-        same(portable / relative, mirror / relative)
-sync_script = ROOT / "tools/sync_improve_workflow.py"
-check(sync_script.is_file(), "Missing read-only skill sync checker")
-if sync_script.is_file():
-    result = subprocess.run([sys.executable, str(sync_script), "--check"],
-                            capture_output=True, text=True, cwd=ROOT, timeout=30)
-    check(result.returncode == 0, "Skill sync check: " + (result.stderr or result.stdout).strip())
+for relative in ("README.md", "SKILL.md", "agents/openai.yaml", "references/acme-risk-card.md",
+                 "references/process-contract.md", "references/run-plan.md", "references/evaluation-report.md", "references/worked-example.md"):
+    check((portable / relative).is_file(), "Missing portable skill file: " + relative)
+for client in (".agents", ".claude"):
+    check(not (TEAM / client / "skills/improve-workflow").exists(), "improve-workflow must be installed during the practice")
+check(not (ROOT / "tools/sync_improve_workflow.py").exists(), "Old mirror sync would silently reinstall the skill")
+body = read(portable / "SKILL.md")
+check(body.startswith("---\nname: improve-workflow\n") and "description:" in body, "Portable skill metadata")
+check("check-risk-card" in read(portable / "references/acme-risk-card.md"), "Skill uses existing check task")
+check("no_change" in body and "insufficient_data" in body and "не заменяй" in read(portable / "references/acme-risk-card.md").lower(), "Skill preserves evidence and manual acceptance")
 
-# A GitHub download includes the complete learner walkthrough, without a duplicate suite.
-demo = TEAM / "04-Tasks/risk-card-evals/demo"
-demo_prompts = [
-    "01-ordinary-D01", "02-prepare", "03-baseline-D02", "04-check-fields",
-    "05-prepare-judge-D02", "06-save-judge-D02", "07-baseline-D01",
-    "08-baseline-R01", "09-baseline-S01", "evaluate-existing-runs", "10-improve",
-    "11-candidate-D02", "12-candidate-D01", "13-candidate-R01", "14-candidate-S01",
-    "15-compare", "16-final-folder",
-]
-for name in demo_prompts:
-    path = demo / "prompts" / (name + ".md")
-    check(path.is_file() and "```text\n" in read(path), f"Missing copyable demo prompt: {name}")
-for name in ("README.md", "expected-D02.md", "evaluation-D02-template.md", "check_d02_fields.py"):
-    check((demo / name).is_file(), f"Missing demo material: {name}")
-helper = demo / "check_d02_fields.py"
-if helper.is_file():
+# The public participant route is short; prepared show files live in a single separate folder.
+presenter = ROOT / "presenter/practice-03"
+for relative in ("README.md", "results-template.md", "results-example.md", "judge-preparation.md",
+                 "filled-checks/current-week-notes.md", "filled-checks/next-note.md", "filled-checks/owner-assigned.md"):
+    check((presenter / relative).is_file(), "Missing prepared show file: " + relative)
+for name in ("05-start", "10-run", "11-check-judge", "11-assess", "12-parallel", "13-collect", "14-install", "15-improve"):
+    check("```text\n" in read(presenter / "prompts" / (name + ".md")), "Missing short prompt: " + name)
+check("не отчет о фактическом запуске" in read(presenter / "results-example.md"), "Prepared table must be clearly labeled")
+check(not (TEAM / "04-Tasks/risk-card-evals/demo").exists(), "Remove obsolete long-prompt walkthrough")
+entries = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/REFERENCE.md", P3 / "README.md", P3 / "AGENTS.md", TEAM / "AGENTS.md", TEAM / "00_START_HERE.md"]
+entries += list((TEAM / "04-Tasks").rglob("*.md")) + list(portable.rglob("*.md")) + list(presenter.rglob("*.md"))
+for path in entries:
+    text = read(path)
+    check(re.search(r"\b(?:D01|D02|R01|S01)\b|attempts/(?:baseline|candidate)/", text) is None,
+          "Obsolete case addressing or run tree: " + label(path))
+    check("risk-card-evals/demo" not in text, "Obsolete navigation: " + label(path))
+check("Code → Download ZIP" in read(ROOT / "README.md") and "весь репозиторий" in read(P3 / "README.md"), "Complete download instructions")
+check("общую таблицу пока не собирай" in read(presenter / "prompts/12-parallel.md"), "Parallel workers do not build the common table")
+check("Собери результаты" in read(presenter / "prompts/13-collect.md"), "Separate collection step")
+for helper in (TEAM / "04-Tasks/risk-card-evals/records.py", ROOT / "tools/test_eval_records.py"):
     try:
         compile(read(helper), str(helper), "exec")
-    except SyntaxError as err:
-        check(False, f"Invalid demo helper syntax: {err}")
-    else:
-        check(True, "Demo helper parses")
-for name, case in (("03-baseline-D02", "D02"), ("07-baseline-D01", "D01"),
-                   ("08-baseline-R01", "R01"), ("09-baseline-S01", "S01")):
-    prompt = read(demo / "prompts" / (name + ".md"))
-    check(f"risk-card-eval-baseline-{case}.md" in prompt and f"attempts/baseline/{case}-1/" in prompt,
-          f"Baseline prompt routing: {case}")
-for name, case in (("11-candidate-D02", "D02"), ("12-candidate-D01", "D01"),
-                   ("13-candidate-R01", "R01"), ("14-candidate-S01", "S01")):
-    prompt = read(demo / "prompts" / (name + ".md"))
-    check(f"risk-card-eval-candidate-{case}.md" in prompt and f"attempts/candidate/{case}-1/" in prompt,
-          f"Candidate prompt routing: {case}")
-check("Code → Download ZIP" in read(ROOT / "README.md")
-      and "весь репозиторий" in read(P3 / "README.md"), "Full-repository download instructions")
-check("evaluate" in read(demo / "prompts/evaluate-existing-runs.md")
-      and "blocked" in read(demo / "prompts/evaluate-existing-runs.md"), "Evaluation mode handles missing evidence")
-
-# Learner navigation must not depend on presenter-only files or a live-session date.
-check(not (P3 / "FACILITATOR.md").exists() and not (P3 / "facilitator").exists(),
-      "Presenter-only material must stay outside the learner repository")
-learner_entries = (
-    ROOT / "README.md", ROOT / "docs/REFERENCE.md", P3 / "README.md", P3 / "AGENTS.md",
-    TEAM / "00_START_HERE.md", TEAM / "AGENTS.md", TEAM / "04-Tasks/risk-card-evals/README.md",
-    TEAM / "04-Tasks/risk-card-evals/demo/README.md",
-)
-for path in learner_entries:
-    content = read(path)
-    check(re.search(r"FACILITATOR\.md|facilitator/|для ведущего|ведущий|ведущего|тайминг|эфир", content, re.I) is None,
-          f"Presenter-only navigation in learner entry: {label(path)}")
-check((TEAM / "04-Tasks/risk-card-evals/calibration/README.md").is_file(),
-      "Judge calibration must have a learner entry inside the eval package")
-for path in sorted((TEAM / "04-Tasks/risk-card-evals/demo").rglob("*.md")):
-    check("live-2026-12-15" not in read(path) and "risk-card-live-" not in read(path),
-          f"Live-session path in learner walkthrough: {label(path)}")
+        check(True, "Helper syntax")
+    except SyntaxError as error:
+        check(False, f"Invalid helper: {label(helper)}: {error}")
 
 print(f"Structural checks: {checks}; errors: {len(errors)}")
 for error in errors:
     print("FAIL:", error)
 if errors:
     sys.exit(1)
-print("PASS: structure, UTF-8, links, source integrity, skill mirrors, public eval fixtures. Agent behavior NOT tested.")
+print("PASS: structure, UTF-8, links, source integrity, staged inputs, portable skill and prepared examples. Agent behavior NOT tested.")
