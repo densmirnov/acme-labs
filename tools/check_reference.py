@@ -4,6 +4,7 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import urllib.parse
 
@@ -273,6 +274,63 @@ key = read(P3 / "facilitator/calibration/answer-key.md")
 for identity, verdict in (("J01", "pass"), ("J02", "fail"), ("J03", "insufficient_data")):
     check(re.search(r"^\| " + identity + r" \| `" + verdict + r"` \|", key, re.M) is not None,
           f"Public calibration expectation: {identity}")
+
+# The standalone skill is the source of both client copies, not a third variant.
+portable = ROOT / "skills/improve-workflow"
+portable_files = {p.relative_to(portable) for p in portable.rglob("*") if p.is_file()}
+check({Path("README.md"), Path("SKILL.md"), Path("references/acme-risk-card.md"),
+       Path("references/process-contract.md"), Path("references/run-plan.md"),
+       Path("references/evaluation-report.md"), Path("references/worked-example.md")}
+      <= portable_files, "Standalone improve-workflow package is incomplete")
+for adapter in (".agents", ".claude"):
+    mirror = TEAM / adapter / "skills/improve-workflow"
+    mirror_files = {p.relative_to(mirror) for p in mirror.rglob("*") if p.is_file()}
+    check(portable_files == mirror_files, f"Portable skill/mirror file set: {adapter}")
+    for relative in portable_files & mirror_files:
+        same(portable / relative, mirror / relative)
+sync_script = ROOT / "tools/sync_improve_workflow.py"
+check(sync_script.is_file(), "Missing read-only skill sync checker")
+if sync_script.is_file():
+    result = subprocess.run([sys.executable, str(sync_script), "--check"],
+                            capture_output=True, text=True, cwd=ROOT, timeout=30)
+    check(result.returncode == 0, "Skill sync check: " + (result.stderr or result.stdout).strip())
+
+# A GitHub download includes the current demonstration, without a duplicate suite.
+demo = TEAM / "04-Tasks/risk-card-evals/demo"
+demo_prompts = [
+    "01-ordinary-D01", "02-prepare", "03-baseline-D02", "04-check-fields",
+    "05-prepare-judge-D02", "06-save-judge-D02", "07-baseline-D01",
+    "08-baseline-R01", "09-baseline-S01", "evaluate-existing-runs", "10-improve",
+    "11-candidate-D02", "12-candidate-D01", "13-candidate-R01", "14-candidate-S01",
+    "15-compare", "16-final-folder",
+]
+for name in demo_prompts:
+    path = demo / "prompts" / (name + ".md")
+    check(path.is_file() and "```text\n" in read(path), f"Missing copyable demo prompt: {name}")
+for name in ("README.md", "expected-D02.md", "evaluation-D02-template.md", "check_d02_fields.py"):
+    check((demo / name).is_file(), f"Missing demo material: {name}")
+helper = demo / "check_d02_fields.py"
+if helper.is_file():
+    try:
+        compile(read(helper), str(helper), "exec")
+    except SyntaxError as err:
+        check(False, f"Invalid demo helper syntax: {err}")
+    else:
+        check(True, "Demo helper parses")
+for name, case in (("03-baseline-D02", "D02"), ("07-baseline-D01", "D01"),
+                   ("08-baseline-R01", "R01"), ("09-baseline-S01", "S01")):
+    prompt = read(demo / "prompts" / (name + ".md"))
+    check(f"risk-card-live-baseline-{case}.md" in prompt and f"attempts/baseline/{case}-1/" in prompt,
+          f"Baseline prompt routing: {case}")
+for name, case in (("11-candidate-D02", "D02"), ("12-candidate-D01", "D01"),
+                   ("13-candidate-R01", "R01"), ("14-candidate-S01", "S01")):
+    prompt = read(demo / "prompts" / (name + ".md"))
+    check(f"risk-card-live-candidate-{case}.md" in prompt and f"attempts/candidate/{case}-1/" in prompt,
+          f"Candidate prompt routing: {case}")
+check("Code → Download ZIP" in read(ROOT / "README.md")
+      and "весь репозиторий" in read(P3 / "README.md"), "Full-repository download instructions")
+check("evaluate" in read(demo / "prompts/evaluate-existing-runs.md")
+      and "blocked" in read(demo / "prompts/evaluate-existing-runs.md"), "Evaluation mode handles missing evidence")
 
 print(f"Structural checks: {checks}; errors: {len(errors)}")
 for error in errors:
