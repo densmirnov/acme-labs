@@ -24,12 +24,14 @@
 ```json
 {
   "evaluation_id": "из пакета",
-  "criteria_version": "1.0.0",
+  "criteria_version": "1.1.0",
+  "method": "модель-оценщик",
+  "reviewer": "фактическая модель или unknown",
   "checks": [
     {
-      "criterion_id": "K04",
+      "criterion": "K04",
       "verdict": "pass | fail | insufficient_data",
-      "rationale": "Объяснение на основании переданных материалов",
+      "reason": "Объяснение на основании переданных материалов",
       "evidence": [
         {
           "artifact": "source | output | process_evidence",

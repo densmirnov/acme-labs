@@ -12,9 +12,9 @@ def main():
     authorization = {
         role: f"Bearer {token}".encode("ascii") for role, token in tokens.items()
     }
-    inputs = Path(__file__).resolve().parent / "context-layer/02-Sources/inputs"
+    inputs = Path(__file__).resolve().parent / "materials/new-inputs"
     sources = {
-        "/summary": (inputs / "owner-unknown.md").read_text(encoding="utf-8"),
+        "/summary": (inputs / "next-note.md").read_text(encoding="utf-8"),
         "/engineering-note": (inputs / "owner-assigned.md").read_text(encoding="utf-8"),
     }
 
