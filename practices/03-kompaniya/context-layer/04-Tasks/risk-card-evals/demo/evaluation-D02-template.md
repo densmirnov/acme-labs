@@ -1,7 +1,7 @@
 # Проверка фактического ответа D02
 
 - Попытка — baseline/D02-1.
-- Ответ — 05-Runs/live-2026-12-15/attempts/baseline/D02-1/output.md.
+- Ответ — 05-Runs/eval-01/attempts/baseline/D02-1/output.md.
 - Сохраненный вход — source.md в той же папке.
 - Проверяющий и дата — …
 - Редакция критериев — 1.0.0.
