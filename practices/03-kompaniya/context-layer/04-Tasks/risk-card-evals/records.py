@@ -119,6 +119,23 @@ def selected(folder, name):
     return conditions, choices[0]
 
 
+def show_input(args):
+    folder = series_path(args.series)
+    conditions, case = selected(folder, args.source)
+    snapshots = {item["path"]: item for item in conditions["instructions"]}
+    context_paths = ("AGENTS.md", "01-Context/reference/roles.md",
+                     "01-Context/reference/practice-3.md")
+    packet = {
+        "source_name": args.source,
+        "source": case["snapshot"],
+        "task": snapshots["04-Tasks/risk-card.md"],
+        "procedure": snapshots[conditions["procedure"]],
+        "context": [snapshots[path] for path in context_paths],
+        "result_file": str((folder / (Path(args.source).stem + "-result.md")).relative_to(PROJECT)),
+    }
+    print(json.dumps(packet, ensure_ascii=False, indent=2))
+
+
 def record(args):
     folder = series_path(args.series)
     conditions, case = selected(folder, args.source)
@@ -281,7 +298,7 @@ def main():
     command.add_argument("--version", default="исходная версия")
     command.add_argument("--procedure", default=".agents/skills/risk-card/SKILL.md")
     command.set_defaults(function=start)
-    for name, function in (("record", record), ("fields", check_fields), ("assess", assess), ("collect", collect)):
+    for name, function in (("input", show_input), ("record", record), ("fields", check_fields), ("assess", assess), ("collect", collect)):
         command = sub.add_parser(name)
         command.add_argument("--series", required=True)
         if name != "collect":

@@ -88,6 +88,21 @@ class RecordsTests(unittest.TestCase):
         for name in names:
             self.assertIn(name, table)
 
+    def test_worker_input_does_not_expose_other_sources_or_expected_answers(self):
+        other = self.project / "02-Sources/inputs/owner-assigned.md"
+        secret_marker = "OTHER_SOURCE_ONLY_97ae13"
+        other.write_text(other.read_text(encoding="utf-8") + "\n" + secret_marker + "\n", encoding="utf-8")
+        series = self.start("next-note.md", "owner-assigned.md")
+        output = self.command("input", "--series", series, "--source", "next-note.md").stdout
+        packet = json.loads(output)
+        self.assertEqual(packet["source_name"], "next-note.md")
+        self.assertEqual(packet["source"]["text"], (self.project / "02-Sources/inputs/next-note.md").read_text(encoding="utf-8"))
+        self.assertEqual(packet["procedure"]["path"], ".agents/skills/risk-card/SKILL.md")
+        self.assertNotIn(secret_marker, output)
+        self.assertNotIn("expected_owner_status", output)
+        self.assertNotIn("mandatory_checks", output)
+        self.assertFalse((self.project / series / "results.md").exists())
+
     def test_same_source_collision_and_no_overwrite(self):
         series = self.start("next-note.md")
         args = [sys.executable, str(self.helper), "record", "--series", series, "--source", "next-note.md",
