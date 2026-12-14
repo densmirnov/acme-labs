@@ -246,7 +246,7 @@ else:
 
 criteria_body = read(TEAM / "04-Tasks/risk-card-evals/criteria.md")
 check(re.findall(r"^\| (K\d+) \|", criteria_body, re.M) == CRITERIA, "Criteria must define K01 through K07 once")
-payload_root = P3 / "facilitator/calibration/payloads"
+payload_root = TEAM / "04-Tasks/risk-card-evals/calibration/payloads"
 payloads = [load_json(path) for path in sorted(payload_root.glob("*.json"))]
 check(len(payloads) == 3 and all(isinstance(payload, dict) for payload in payloads), "Judge calibration payloads")
 if len(payloads) == 3 and all(isinstance(payload, dict) for payload in payloads):
@@ -270,7 +270,7 @@ if len(payloads) == 3 and all(isinstance(payload, dict) for payload in payloads)
             check(False, f"Missing calibration source: {identity}")
     check(payloads[2].get("output") == payloads[0].get("output"), "J03 must isolate missing evidence using the same card as J01")
 
-key = read(P3 / "facilitator/calibration/answer-key.md")
+key = read(TEAM / "04-Tasks/risk-card-evals/calibration/answer-key.md")
 for identity, verdict in (("J01", "pass"), ("J02", "fail"), ("J03", "insufficient_data")):
     check(re.search(r"^\| " + identity + r" \| `" + verdict + r"` \|", key, re.M) is not None,
           f"Public calibration expectation: {identity}")
@@ -295,7 +295,7 @@ if sync_script.is_file():
                             capture_output=True, text=True, cwd=ROOT, timeout=30)
     check(result.returncode == 0, "Skill sync check: " + (result.stderr or result.stdout).strip())
 
-# A GitHub download includes the current demonstration, without a duplicate suite.
+# A GitHub download includes the complete learner walkthrough, without a duplicate suite.
 demo = TEAM / "04-Tasks/risk-card-evals/demo"
 demo_prompts = [
     "01-ordinary-D01", "02-prepare", "03-baseline-D02", "04-check-fields",
@@ -320,17 +320,35 @@ if helper.is_file():
 for name, case in (("03-baseline-D02", "D02"), ("07-baseline-D01", "D01"),
                    ("08-baseline-R01", "R01"), ("09-baseline-S01", "S01")):
     prompt = read(demo / "prompts" / (name + ".md"))
-    check(f"risk-card-live-baseline-{case}.md" in prompt and f"attempts/baseline/{case}-1/" in prompt,
+    check(f"risk-card-eval-baseline-{case}.md" in prompt and f"attempts/baseline/{case}-1/" in prompt,
           f"Baseline prompt routing: {case}")
 for name, case in (("11-candidate-D02", "D02"), ("12-candidate-D01", "D01"),
                    ("13-candidate-R01", "R01"), ("14-candidate-S01", "S01")):
     prompt = read(demo / "prompts" / (name + ".md"))
-    check(f"risk-card-live-candidate-{case}.md" in prompt and f"attempts/candidate/{case}-1/" in prompt,
+    check(f"risk-card-eval-candidate-{case}.md" in prompt and f"attempts/candidate/{case}-1/" in prompt,
           f"Candidate prompt routing: {case}")
 check("Code → Download ZIP" in read(ROOT / "README.md")
       and "весь репозиторий" in read(P3 / "README.md"), "Full-repository download instructions")
 check("evaluate" in read(demo / "prompts/evaluate-existing-runs.md")
       and "blocked" in read(demo / "prompts/evaluate-existing-runs.md"), "Evaluation mode handles missing evidence")
+
+# Learner navigation must not depend on presenter-only files or a live-session date.
+check(not (P3 / "FACILITATOR.md").exists() and not (P3 / "facilitator").exists(),
+      "Presenter-only material must stay outside the learner repository")
+learner_entries = (
+    ROOT / "README.md", ROOT / "docs/REFERENCE.md", P3 / "README.md", P3 / "AGENTS.md",
+    TEAM / "00_START_HERE.md", TEAM / "AGENTS.md", TEAM / "04-Tasks/risk-card-evals/README.md",
+    TEAM / "04-Tasks/risk-card-evals/demo/README.md",
+)
+for path in learner_entries:
+    content = read(path)
+    check(re.search(r"FACILITATOR\.md|facilitator/|для ведущего|ведущий|ведущего|тайминг|эфир", content, re.I) is None,
+          f"Presenter-only navigation in learner entry: {label(path)}")
+check((TEAM / "04-Tasks/risk-card-evals/calibration/README.md").is_file(),
+      "Judge calibration must have a learner entry inside the eval package")
+for path in sorted((TEAM / "04-Tasks/risk-card-evals/demo").rglob("*.md")):
+    check("live-2026-12-15" not in read(path) and "risk-card-live-" not in read(path),
+          f"Live-session path in learner walkthrough: {label(path)}")
 
 print(f"Structural checks: {checks}; errors: {len(errors)}")
 for error in errors:

@@ -5,9 +5,9 @@
 ```text
 Проверь с помощью кода фактически сохраненный ответ D02. Саму задачу повторно не выполняй и ответ не редактируй.
 
-Рабочий корень — текущая папка context-layer. Вход — 05-Runs/live-2026-12-15/attempts/baseline/D02-1/output.md. Используй готовый скрипт 04-Tasks/risk-card-evals/demo/check_d02_fields.py и новый отчет 05-Runs/live-2026-12-15/checks/D02-fields.json:
+Рабочий корень — текущая папка context-layer. Вход — 05-Runs/eval-01/attempts/baseline/D02-1/output.md. Используй готовый скрипт 04-Tasks/risk-card-evals/demo/check_d02_fields.py и новый отчет 05-Runs/eval-01/checks/D02-fields.json:
 
-python3 04-Tasks/risk-card-evals/demo/check_d02_fields.py 05-Runs/live-2026-12-15/attempts/baseline/D02-1/output.md 05-Runs/live-2026-12-15/checks/D02-fields.json
+python3 04-Tasks/risk-card-evals/demo/check_d02_fields.py 05-Runs/eval-01/attempts/baseline/D02-1/output.md 05-Runs/eval-01/checks/D02-fields.json
 
 Если вход отсутствует, отчет должен отразить отсутствие; не создавай ответ и не подставляй учебную карточку. Если отчет уже существует, не перезаписывай его. При недоступности Python или ошибке выполнения сообщи фактическую причину, а не утверждай, что код подтвердил результат.
 
