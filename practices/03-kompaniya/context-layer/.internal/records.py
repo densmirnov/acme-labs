@@ -9,7 +9,8 @@ from pathlib import Path
 import re
 import sys
 
-PROJECT = Path(__file__).resolve().parents[2]
+PROJECT = Path(__file__).resolve().parents[1]
+EVALS = PROJECT / "04-Tasks/risk-card-evals"
 CRITERIA = [f"K{i:02}" for i in range(1, 8)]
 NAMES = dict(zip(CRITERIA, ["Верное завершение", "Четыре поля", "Точное основание",
                           "Статус владельца и вывод", "Факты и предложения",
@@ -88,11 +89,11 @@ def start(args):
     procedure = inside(PROJECT / args.procedure)
     shared = [PROJECT / "AGENTS.md", PROJECT / "04-Tasks/risk-card.md", procedure,
               PROJECT / "04-Tasks/check-risk-card.md", Path(__file__),
-              Path(__file__).parent / "criteria.md", Path(__file__).parent / "suite.json",
+              EVALS / "criteria.md", EVALS / "suite.json",
               PROJECT / "01-Context/reference/roles.md", PROJECT / "01-Context/reference/practice-3.md"]
     instructions = [snapshot(path) for path in dict.fromkeys(shared)]
     protected = {str(path.relative_to(PROJECT)): digest(path.read_bytes())
-                 for folder in ("02-Sources", "04-Tasks", "05-Runs", ".agents/skills/risk-card", ".claude/skills/risk-card")
+                 for folder in ("02-Sources", "04-Tasks", "05-Runs", ".agents/skills/risk-card", ".claude/skills/risk-card", ".internal")
                  for path in (PROJECT / folder).rglob("*") if path.is_file() and "__pycache__" not in path.parts}
     conditions = {"created_at": now(), "version_label": args.version, "prompt": args.prompt,
                   "procedure": str(procedure.relative_to(PROJECT)), "attempts_per_source": 1,

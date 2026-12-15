@@ -6,7 +6,7 @@
 
 Скачай весь репозиторий через Code → Download ZIP и распакуй его. Открой practices/03-kompaniya/context-layer/ как отдельный проект. Папки materials/ и корневая skills/ тоже понадобятся, поэтому одного файла README недостаточно.
 
-В рабочем проекте уже есть risk-card из практики 2 и только прежняя current-week-notes.md. Новые заметки лежат отдельно в [materials/new-inputs](materials/new-inputs/README.md). Подключать improve-workflow заранее не нужно.
+В рабочем проекте уже есть risk-card из практики 2 и только прежняя current-week-notes.md. Новые заметки лежат отдельно в [materials/new-inputs](materials/new-inputs/README.md). Подключать improve-workflow заранее не нужно. Весь показ проходит через короткие поручения агенту; служебные скрипты вручную запускать не надо. Для автоматической записи результатов в среде агента нужен Python 3.
 
 ## Пройти весь процесс
 

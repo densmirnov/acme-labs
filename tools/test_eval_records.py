@@ -23,7 +23,7 @@ class RecordsTests(unittest.TestCase):
         shutil.copytree(WORKSPACE, self.project, ignore=shutil.ignore_patterns("__pycache__"))
         for filename in ("next-note.md", "owner-assigned.md"):
             shutil.copyfile(NEW_INPUTS / filename, self.project / "02-Sources/inputs" / filename)
-        self.helper = self.project / "04-Tasks/risk-card-evals/records.py"
+        self.helper = self.project / ".internal/records.py"
         self.answer = self.root / "fixture.md"
         self.answer.write_text(CARD, encoding="utf-8")
 

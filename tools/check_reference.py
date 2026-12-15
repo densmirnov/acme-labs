@@ -123,6 +123,7 @@ retired = [
     P3 / "LEGACY.md", P3 / "task.md", P3 / "sources", TEAM / "04-Tasks/launch-fragment.md",
     TEAM / "02-Sources/inputs/approved-launch-goal.md", TEAM / "02-Sources/inputs/handoff-note.md",
     ROOT / "tools/workspace-templates/workspace",
+    P3 / "role-stand.md", P3 / "role_stand.py", TEAM / "04-Tasks/risk-card-evals/records.py",
 ]
 retired.extend(ROOT / "tools/workspace-templates" / name for name in (
     "hard-gates-and-rubric.md", "evaluation-plan.md", "decision-card.md", "demo-artifact.md",
@@ -274,6 +275,10 @@ key = read(calibration / "answer-key.md")
 for name, verdict in (("note-and-card-a", "pass"), ("note-and-card-b", "fail"), ("card-without-note", "insufficient_data")):
     check(f"| {name} | `{verdict}` |" in key, "Judge key: " + name)
 
+# Participant task files contain no runnable Python helpers.
+check(not list((TEAM / "04-Tasks").rglob("*.py")), "Keep executable helpers out of participant task materials")
+check((TEAM / ".internal/records.py").is_file(), "Missing internal record helper")
+
 # One portable package, installed during the practice instead of preinstalled mirrors.
 portable = ROOT / "skills/improve-workflow"
 for relative in ("README.md", "SKILL.md", "agents/openai.yaml", "references/acme-risk-card.md",
@@ -306,7 +311,7 @@ for path in entries:
 check("Code → Download ZIP" in read(ROOT / "README.md") and "весь репозиторий" in read(P3 / "README.md"), "Complete download instructions")
 check("общую таблицу пока не собирай" in read(presenter / "prompts/12-parallel.md"), "Parallel workers do not build the common table")
 check("Собери результаты" in read(presenter / "prompts/13-collect.md"), "Separate collection step")
-for helper in (TEAM / "04-Tasks/risk-card-evals/records.py", ROOT / "tools/test_eval_records.py"):
+for helper in (TEAM / ".internal/records.py", ROOT / "tools/test_eval_records.py"):
     try:
         compile(read(helper), str(helper), "exec")
         check(True, "Helper syntax")
