@@ -22,3 +22,28 @@ jobs:
         run: python3 tools/check_reference.py
       - name: Check clean distribution and eval records
         run: python3 tools/test_distribution.py
+
+  release-ain04:
+    needs: verify
+    if: >-
+      github.repository == 'densmirnov/acme-labs' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.before == 'f8d4813f2e02ad4d838082f39ff2c3d16dbff445' &&
+      startsWith(github.event.head_commit.message, 'Release ACME Labs AIN04 1.0.0')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package the verified commit
+        run: |
+          git archive --format=zip --prefix=acme-labs/ -o "$RUNNER_TEMP/ACME-Labs-AIN04-1.0.0.zip" "$GITHUB_SHA"
+          python3 tools/test_distribution.py "$RUNNER_TEMP/ACME-Labs-AIN04-1.0.0.zip"
+      - name: Publish the AIN04 snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create ain04-v1.0.0 "$RUNNER_TEMP/ACME-Labs-AIN04-1.0.0.zip" \
+            --target "$GITHUB_SHA" --title "ACME Labs · AIN04 · 1.0.0" --notes-file docs/RELEASE.md

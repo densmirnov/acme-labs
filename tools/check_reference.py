@@ -205,6 +205,9 @@ for project in (FULL, A, B, TEAM):
     check("04-Tasks/risk-card.md" in read(project / "AGENTS.md"), f"Task route: {label(project)}")
     check("Выполни задачу risk-card" in read(project / "00_START_HERE.md"), f"Short command: {label(project)}")
 for project in (A, B):
+    register = read(project / "02-Sources/source-register.md")
+    check("../04-Tasks/risk-card.md" in register and "активна по контракту" not in register,
+          f"Select inputs only in the task: {label(project)}")
     check("05-Runs/run-NN.md" in read(project / "04-Tasks/risk-card.md"), f"Run destination: {label(project)}")
 same(second, P3 / "materials/new-inputs/next-note.md")
 same(FULL / ".agents/skills/risk-card/SKILL.md", TEAM / ".agents/skills/risk-card/SKILL.md")
