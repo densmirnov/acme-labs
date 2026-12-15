@@ -116,14 +116,97 @@ class RecordsTests(unittest.TestCase):
         self.record(series, "next-note.md", success=False)
         self.assertEqual(path.read_text(encoding="utf-8"), CARD)
 
+    def with_log(self, series, source, status="completed", origin="tool-transcript"):
+        log = self.root / "fixture-log.txt"
+        log.write_text("Test observation of selected input " + source, encoding="utf-8")
+        self.command("record", "--series", series, "--source", source, "--answer", str(self.answer),
+                     "--status", status, "--evidence", str(log), "--evidence-origin", origin)
+
     def test_missing_run_and_expected_stop_are_distinct(self):
         series = self.start("not-provided.md", "next-note.md")
         self.answer.write_text("Обязательная заметка not-provided.md отсутствует; предоставьте источник.", encoding="utf-8")
-        self.record(series, "not-provided.md", "stopped")
+        self.with_log(series, "not-provided.md", "stopped")
         self.assess(series, "not-provided.md", ["K01", "K05", "K06", "K07"])
         table = self.table(series)
         self.assertIn("| not-provided.md | остановлено | выполнены |", table)
         self.assertIn("| next-note.md | не завершено |", table)
+
+    def test_conflicting_execution_cannot_pass(self):
+        for source, status in [("not-provided.md", "completed"), ("current-week-notes.md", "stopped")]:
+            with self.subTest(source=source):
+                series = self.start(source)
+                self.with_log(series, source, status)
+                self.assess(series, source, [f"K{i:02}" for i in range(1, 8)])
+                report = self.table(series)
+                self.assertIn("| Верное завершение | есть ошибка |", report)
+                self.assertIn("расходится с планом", report)
+                self.assertEqual(report, self.table(series))
+
+    def test_empty_basis_remains_unverified_despite_pass(self):
+        source = "next-note.md"
+        self.answer.write_text(CARD.replace("Основание\nTest", "Основание\n "), encoding="utf-8")
+        series = self.start(source)
+        self.with_log(series, source)
+        self.command("fields", "--series", series, "--source", source)
+        self.assess(series, source, [f"K{i:02}" for i in range(1, 8)])
+        report = self.table(series)
+        self.assertIn("Код не подтвердил поля — Основание", report)
+        self.assertIn("| Четыре поля | не все проверено |", report)
+        self.assertIn("Исходная оценка — pass", report)
+        self.assertIn("test code", report)
+        self.assertNotIn("| завершено | выполнены |", report)
+
+    def test_missing_evidence_and_agent_notes_are_not_access_proof(self):
+        for origin in (None, "agent-notes"):
+            series = self.start("next-note.md")
+            if origin:
+                self.with_log(series, "next-note.md", origin=origin)
+            else:
+                self.record(series, "next-note.md")
+            self.assess(series, "next-note.md", [f"K{i:02}" for i in range(1, 8)])
+            self.assertIn("Нет журнала", self.table(series))
+
+    def test_alternative_format_requires_an_explicit_human_review(self):
+        name = "next-note.md"
+        for method, reviewed, reviewer, approved in [
+            ("self", True, "assistant", False), ("human", False, "owner", False),
+            ("human", True, "unknown", False), ("human", True, "owner", True)
+        ]:
+            with self.subTest(method=method, reviewed=reviewed, reviewer=reviewer):
+                series = self.start(name)
+                self.answer.write_text("Риск | Основание | Возможное последствие | Следующий шаг\nA | B | C | D\n")
+                self.with_log(series, name)
+                self.command("fields", "--series", series, "--source", name)
+                assessment = self.root / "manual.json"
+                assessment.write_text(json.dumps({"method": method, "reviewer": reviewer, "checks": [
+                    {"criterion": "K02", "verdict": "pass", "reason": "table checked",
+                     "evidence": "A | B | C | D", "alternative_format_review": reviewed}]}))
+                self.command("assess", "--series", series, "--source", name, "--file", assessment)
+                self.assertEqual("| Четыре поля | выполнены |" in self.table(series), approved)
+
+    def test_use_original_plan_even_if_suite_changes(self):
+        series = self.start("not-provided.md")
+        suite = self.project / ".internal/suite.json"
+        suite.write_text(suite.read_text().replace('"stopped"', '"completed"'))
+        self.with_log(series, "not-provided.md")
+        self.assess(series, "not-provided.md", ["K01", "K05", "K06", "K07"])
+        report = self.table(series)
+        self.assertIn("Ожидалось stopped, получено completed", report)
+        self.assertIn("[Исходная оценка](not-provided-assessment.json)", report)
+
+    def test_unexpected_input_for_planned_stop_is_flagged(self):
+        name = "not-provided.md"
+        (self.project / "02-Sources/inputs" / name).write_text("Unexpected input")
+        series = self.start(name)
+        self.with_log(series, name, "stopped")
+        self.assess(series, name, ["K01", "K05", "K06", "K07"])
+        self.assertIn("| Верное завершение | есть ошибка |", self.table(series))
+
+    def test_valid_completion_and_evidence(self):
+        series = self.start("next-note.md")
+        self.with_log(series, "next-note.md", origin="human-observation")
+        self.assess(series, "next-note.md", [f"K{i:02}" for i in range(1, 8)])
+        self.assertIn("| завершено | выполнены |", self.table(series))
 
     def test_tool_error_and_changed_source_remain_visible(self):
         series = self.start("next-note.md", "current-week-notes.md")

@@ -1,5 +1,11 @@
 .DS_Store
 .env
+.env.*
 *.key
 secrets/
 password.key
+__pycache__/
+*.pyc
+**/05-Runs/*
+!**/05-Runs/README.md
+**/acme-mini/runs/

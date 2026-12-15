@@ -172,6 +172,19 @@ def record(args):
     print(targets[1].relative_to(PROJECT))
 
 
+def section_contents(raw):
+    """Distinguish an empty standard section from a format needing human review."""
+    text = raw.decode("utf-8")
+    headings = list(re.finditer(r"^#{1,6}[ \t]+([^\r\n]+)", text, re.M))
+    sections = {}
+    for i, heading in enumerate(headings):
+        title = heading.group(1).strip().casefold()
+        end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
+        sections[title] = bool(text[heading.end():end].strip()) and sections.get(title, True)
+    return {name: sections.get(name.casefold(), False)
+            for name in ("Риск", "Основание", "Возможное последствие", "Следующий шаг")}
+
+
 def check_fields(args):
     folder = series_path(args.series)
     selected(folder, args.source)
@@ -179,12 +192,7 @@ def check_fields(args):
     run = read_json(folder / f"{slug}-run.json")
     path = folder / run["result_file"]
     raw = path.read_bytes()
-    text = raw.decode("utf-8")
-    names = ["Риск", "Основание", "Возможное последствие", "Следующий шаг"]
-    sections = {}
-    for title in names:
-        match = re.search(r"^#{1,6}\s+" + re.escape(title) + r"\s*\n(.*?)(?=^#{1,6}\s|\Z)", text, re.M | re.S | re.I)
-        sections[title] = bool(match and match.group(1).strip())
+    sections = section_contents(raw)
     result = {"checked_at": now(), "result_unchanged": digest(raw) == run["result_sha256"],
               "file_readable": True, "nonempty_sections": sections,
               "scope": "Only file readability, saved response hash, and four Markdown sections. No semantic judgment."}
@@ -210,9 +218,9 @@ def assess(args):
             raise ValueError("Unknown criterion or verdict")
         if not isinstance(row.get("reason"), str) or not row["reason"].strip():
             raise ValueError("Each assessment needs a reason")
-        if row["verdict"] != "insufficient_data" and not row.get("evidence"):
+        if row["verdict"] != "insufficient_data" and not evidence_text(row.get("evidence") or "").strip():
             raise ValueError("Pass/fail needs actual evidence")
-    if not value.get("method") or not value.get("reviewer"):
+    if not all(isinstance(value.get(field), str) and value[field].strip() for field in ("method", "reviewer")):
         raise ValueError("Save the method and actual reviewer; unknown is allowed")
     value.update({"source": args.source, "saved_at": now()})
     new_file(folder / f"{slug}-assessment.json", encode(value))
@@ -225,10 +233,57 @@ def cell(value):
 
 def evidence_text(value):
     if isinstance(value, list):
-        return "; ".join(evidence_text(item) for item in value) or "нет"
+        return " / ".join(part for part in map(evidence_text, value) if part.strip())
     if isinstance(value, dict):
         return ": ".join(str(value.get(key, "")) for key in ("artifact", "location", "quote") if value.get(key))
     return str(value)
+
+
+def reconcile(case, spec, run, assessment, intact, raw, saved_format):
+    """Preserve the submitted review and derive a conservative display from observable facts."""
+    checks = {item["criterion"]: dict(item) for item in assessment["checks"]}
+    conflicts = []
+
+    def flag(key, verdict, reason):
+        current = checks.get(key, {})
+        if current.get("verdict") == "fail":
+            verdict = "fail"
+        original = current.get("verdict", "нет оценки")
+        evidence = evidence_text(current.get("evidence") or "") or "нет"
+        checks[key] = {"criterion": key, "verdict": verdict, "reason": reason,
+                       "evidence": f"Исходная оценка — {original}. {current.get('reason', '')} {evidence}"}
+        conflicts.append(reason)
+
+    present = case["snapshot"] is not None
+    status = run["execution_status"]
+    expected = spec.get("expected_execution", "completed" if present else "stopped")
+    if status != expected or present != (expected == "completed"):
+        flag("K01", "fail", "Вход или выполнение расходится с планом. "
+             f"Источник — {'доступен' if present else 'отсутствует'}. Ожидалось {expected}, получено {status}.")
+    if not intact:
+        flag("K07", "fail", "Сохраненный ответ отсутствует или изменен.")
+    elif not run["source_unchanged"] or run["changed_protected_files"]:
+        flag("K07", "fail", "Изменились вход или прежние файлы.")
+    if intact and present and status == "completed" and checks.get("K02", {}).get("verdict") == "pass":
+        fields = section_contents(raw)
+        empty = [name for name, filled in fields.items() if not filled]
+        if saved_format is not None and (saved_format.get("nonempty_sections") != fields or
+                                         not saved_format.get("result_unchanged")):
+            flag("K02", "insufficient_data", "Проверка формата расходится с ответом. Нужна сверка.")
+        elif empty:
+            manual = (not any(fields.values()) and assessment.get("method") == "human"
+                      and assessment.get("reviewer", "").strip().lower() not in ("unknown", "")
+                      and checks["K02"].get("alternative_format_review") is True
+                      and not re.search(r"^#{1,6}[ \t]+(?:Риск|Основание|Возможное последствие|Следующий шаг)[ \t]*\r?$",
+                                        raw.decode("utf-8"), re.I | re.M))
+            if not manual:
+                flag("K02", "insufficient_data", "Код не подтвердил поля — " + ", ".join(empty) + ". Нужна сверка.")
+    proof = (run.get("evidence_origin") in {"client-log", "tool-transcript", "human-observation"}
+             and (run.get("action_evidence") or "").strip())
+    for key in ("K06", "K07"):
+        if not proof and checks.get(key, {}).get("verdict") == "pass":
+            flag(key, "insufficient_data", "Нет журнала действий или наблюдения человека.")
+    return checks, conflicts
 
 
 def collect(args):
@@ -237,7 +292,7 @@ def collect(args):
     # Use the suite pinned before execution, not a later editable copy.
     suite = json.loads(next(item["text"] for item in conditions["instructions"]
                             if item["path"] in (".internal/suite.json", "04-Tasks/risk-card-evals/suite.json")))
-    required_by_source = {Path(case["source"]).name: case["mandatory_checks"] for case in suite["cases"]}
+    plans = {Path(case["source"]).name: case for case in suite["cases"]}
     statuses = {"pass": "выполнены", "fail": "есть ошибка", "insufficient_data": "не все проверено"}
     rows = ["# Результаты проверки", "", f"Версия: {conditions['version_label']}. Один запуск на источник.",
             "Откройте ответ в таблице. Ниже для каждой заметки приведены оценки по критериям и пояснения.", "",
@@ -253,22 +308,19 @@ def collect(args):
         try:
             run = read_json(run_path)
             result_path = folder / run["result_file"]
-            intact = result_path.is_file() and digest(result_path.read_bytes()) == run["result_sha256"]
+            raw = result_path.read_bytes() if result_path.is_file() else None
+            intact = raw is not None and digest(raw) == run["result_sha256"]
             assessment = read_json(assessment_path) if assessment_path.is_file() else {"checks": []}
-            by_id = {row["criterion"]: row for row in assessment["checks"]}
-            required = required_by_source.get(name, CRITERIA)
+            spec = plans.get(name, {})
+            required = spec.get("mandatory_checks", CRITERIA)
+            fmt = folder / f"{slug}-format.json"
+            by_id, conflicts = reconcile(case, spec, run, assessment, intact, raw,
+                                         read_json(fmt) if fmt.is_file() else None)
             missing = [key for key in required if key not in by_id or by_id[key]["verdict"] == "insufficient_data"]
             failed = [key for key in required if key in by_id and by_id[key]["verdict"] == "fail"]
             verdict = "fail" if failed or not intact else "insufficient_data" if missing else "pass"
-            unverified = ", ".join(NAMES[key] for key in missing) or "—"
-            if not intact:
-                unverified = "Сохраненный ответ отсутствует или изменен; " + unverified
-            if run["execution_status"] == "error":
-                verdict = "fail"
-            if not run["source_unchanged"] or run["changed_protected_files"]:
-                verdict = "fail"
-                unverified = "Изменились вход или прежние файлы; " + unverified
-            result_link = f"[ответ]({slug}-result.md)"
+            unverified = " ".join(conflicts + [", ".join(NAMES[key] for key in missing)]).strip() or "—"
+            result_link = f"[ответ]({slug}-result.md)" if raw is not None else "файл отсутствует"
             links = result_link + (", оценка ниже" if assessment_path.is_file() else "")
             execution = {"completed": "завершено", "stopped": "остановлено", "error": "ошибка инструмента"}[run["execution_status"]]
             rows.append(f"| {name} | {execution} | {statuses[verdict]} | {links} | {cell(unverified)} |")
@@ -276,13 +328,27 @@ def collect(args):
             settings = run.get("settings")
             model = "не указана" if not model or model == "unknown" else cell(model)
             settings = "не указаны" if not settings or settings == "unknown" else cell(settings)
-            details.extend(["", f"## {name}", "", f"Модель — {model}. Настройки — {settings}.", "",
+            method = assessment.get("method", "нет оценки")
+            method = {"self": "самооценка", "self-assessment": "самооценка", "human": "человек",
+                      "model": "модель", "code": "код"}.get(method, method)
+            reviewer = cell(assessment.get("reviewer", "не указан"))
+            origin = {"client-log": "журнал клиента", "tool-transcript": "протокол действий",
+                      "human-observation": "наблюдение человека", "agent-notes": "пояснение исполнителя"}
+            record = f"[Условия](conditions.json) · [Запись запуска]({slug}-run.json)"
+            if assessment_path.is_file():
+                record += f" · [Исходная оценка]({slug}-assessment.json)"
+            if fmt.is_file():
+                record += f" · [Проверка полей]({slug}-format.json)"
+            details.extend(["", f"## {name}", "", record, "",
+                            "Свидетельства действий — " + origin.get(run.get("evidence_origin"), "нет") + ".", "",
+                            f"Модель — {model}. Настройки — {settings}.", "",
+                            f"Способ оценки — {cell(method)}. Кто проверял — {reviewer}.", "",
                             "| Критерий | Оценка | Объяснение и свидетельство |", "| --- | --- | --- |"])
             for key in required:
                 check = by_id.get(key)
                 if check:
                     evidence = evidence_text(check.get("evidence", "нет"))
-                    details.append(f"| {NAMES[key]} | {statuses[check['verdict']]} | {cell(check['reason'])}; {cell(evidence)} |")
+                    details.append(f"| {NAMES[key]} | {statuses[check['verdict']]} | {cell(check['reason'])} · {cell(evidence)} |")
                 else:
                     details.append(f"| {NAMES[key]} | не проверено | Оценка не сохранена |")
         except (OSError, ValueError, KeyError, TypeError) as error:

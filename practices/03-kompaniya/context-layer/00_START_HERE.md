@@ -8,7 +8,7 @@
 
 Открой результат в 05-Runs/ и сверь его с источником. Дальше добавь next-note.md из materials/new-inputs/ рядом с проектом и измени активный источник в 04-Tasks/risk-card.md на новую заметку.
 
-[Открой описание проверки второй заметки](../../../presenter/practice-03/filled-checks/next-note.md). В нем есть цитата, ожидаемый ответ и пример ошибки. В конце файла находятся ссылки на обе таблицы.
+[Открой описание проверки второй заметки](https://github.com/densmirnov/acme-labs/blob/main/examples/risk-card/filled-checks/next-note.md). В нем есть цитата, ожидаемый ответ и пример ошибки. В конце файла находятся ссылки на обе таблицы.
 
 ```text
 Выполни задачу risk-card по next-note.md и запиши результат в таблицу по 04-Tasks/check-risk-card.md.
@@ -22,4 +22,4 @@
 Проверь сохраненный результат по 04-Tasks/check-risk-card.md и дополни его оценку в таблице.
 ```
 
-[README практики](../README.md) продолжает этот путь: несколько примеров, три диалога в Codex, одна таблица и установка improve-workflow. [Словарь](../glossary.md) объясняет используемые термины.
+[README практики](https://github.com/densmirnov/acme-labs/blob/main/practices/03-kompaniya/README.md) продолжает этот путь: несколько примеров, три диалога в Codex, одна таблица и установка improve-workflow. [Словарь](https://github.com/densmirnov/acme-labs/blob/main/practices/03-kompaniya/glossary.md) объясняет используемые термины.

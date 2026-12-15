@@ -25,7 +25,7 @@
 {
   "evaluation_id": "из пакета",
   "criteria_version": "1.1.0",
-  "method": "модель-оценщик",
+  "method": "model",
   "reviewer": "фактическая модель или unknown",
   "checks": [
     {

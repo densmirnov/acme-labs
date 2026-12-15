@@ -1,6 +1,6 @@
 # Критерии проверки карточки риска
 
-[Открыть проверку второй заметки со слайда 9](../../../../../presenter/practice-03/filled-checks/next-note.md)
+[Открыть проверку второй заметки](https://github.com/densmirnov/acme-labs/blob/main/examples/risk-card/filled-checks/next-note.md)
 
 Для каждой из трех заметок проверяем все семь критериев. Редакция критериев — `1.1.0`.
 

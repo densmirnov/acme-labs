@@ -15,8 +15,9 @@ B = P2 / "02-with-skill"
 FULL = ROOT / "context-layer"
 TEAM = ROOT / "practices/03-kompaniya/context-layer"
 P3 = TEAM.parent
-TEMPLATE = ROOT / "tools/workspace-templates/context-layer"
-PROJECTS = (FULL, A, B, TEAM, TEMPLATE)
+TEMPLATE = ROOT / "templates/context-layer"
+MEETINGS = ROOT / "examples/meeting-decisions"
+PROJECTS = (FULL, A, B, TEAM, TEMPLATE, MEETINGS)
 FOLDERS = ("01-Context", "02-Sources", "03-Representations", "04-Tasks", "05-Runs")
 TEXT_SUFFIXES = {".md", ".json", ".jsonl", ".yaml", ".yml", ".py", ".js", ".css", ".html", ".txt", ".svg"}
 CRITERIA = [f"K{i:02}" for i in range(1, 8)]
@@ -66,14 +67,28 @@ def load_json(path):
         return None
 
 
+PORTABLE = PROJECTS + (ROOT / "skills/risk-card", ROOT / "skills/improve-workflow",
+                        ROOT / "practices/01-mir/acme-mini")
+
+
 def links(path, content):
-    # Check relative Markdown targets, not external URLs or heading anchors.
-    for target in re.findall(r"\]\(([^\s)]+)\)", content):
-        target = urllib.parse.unquote(target.split("#", 1)[0])
-        if not target or urllib.parse.urlsplit(target).scheme:
+    """Check links in the full kit and after copying just a project or a skill."""
+    for link in re.findall(r"\]\(([^\s)]+)\)", content):
+        target, _, anchor = urllib.parse.unquote(link).partition("#")
+        hosted = re.match(r"^https://github\.com/densmirnov/acme-labs/(blob|tree)/main/(.+)", target)
+        if hosted:
+            dest = (ROOT / hosted[2]).resolve()
+        elif urllib.parse.urlsplit(target).scheme:
             continue
-        dest = (path.parent / target).resolve()
-        check(dest.is_relative_to(ROOT) and dest.exists(), f"Broken relative link: {label(path)} -> {target}")
+        else:
+            dest = (path.parent / target).resolve() if target else path
+            for unit in PORTABLE:
+                if path.is_relative_to(unit):
+                    check(dest.is_relative_to(unit), f"Link leaves copied folder: {label(path)} -> {target}")
+        exists = dest.is_relative_to(ROOT) and dest.exists()
+        check(exists, f"Broken link: {label(path)} -> {target}")
+        if exists and dest.is_file() and re.fullmatch(r"L\d+", anchor):
+            check(0 < int(anchor[1:]) <= len(read(dest).splitlines()), "Missing line " + link)
 
 
 def local_source(project, relative, context):
@@ -271,7 +286,7 @@ key = read(calibration / "answer-key.md")
 for number, verdict in enumerate(("Критерий выполнен", "Есть ошибка", "Недостаточно данных"), 1):
     check(f"| [{number}](examples/{number}.md) | {verdict} |" in key, f"Judge key {number}")
 check(not list((TEAM / "04-Tasks").rglob("*.json")), "Keep machine files out of task examples")
-checks_dir = ROOT / "presenter/practice-03/filled-checks"
+checks_dir = ROOT / "examples/risk-card/filled-checks"
 for num, name in enumerate(("current-week-notes.md", "next-note.md", "owner-assigned.md"), 1):
     body = read(checks_dir / name)
     check(f"Заметка {num} из 3" in body and "## Ожидаемый результат" in body and "Пример ошибки" in body, "Complete check " + name)
@@ -297,29 +312,44 @@ check(body.startswith("---\nname: improve-workflow\n") and "description:" in bod
 check("check-risk-card" in read(portable / "references/acme-risk-card.md"), "Skill uses existing check task")
 check("no_change" in body and "insufficient_data" in body and "не заменяй" in read(portable / "references/acme-risk-card.md").lower(), "Skill preserves evidence and manual acceptance")
 
-# The public participant route is short; prepared show files live in a single separate folder.
-presenter = ROOT / "presenter/practice-03"
-for relative in ("README.md", "results-template.md", "results-example.md", "judge-preparation.md",
-                 "filled-checks/current-week-notes.md", "filled-checks/next-note.md", "filled-checks/owner-assigned.md"):
-    check((presenter / relative).is_file(), "Missing prepared show file: " + relative)
-for name in ("05-start", "10-run", "11-check-judge", "11-assess", "12-parallel", "13-collect", "14-install", "15-improve"):
-    check("```text\n" in read(presenter / "prompts" / (name + ".md")), "Missing short prompt: " + name)
-check("не отчет о фактическом запуске" in read(presenter / "results-example.md"), "Prepared table must be clearly labeled")
+# Public examples are separate from runnable projects. The manual path works without Python.
+library = ROOT / "examples/risk-card"
+for relative in ("README.md", "results-template.md", "results-example.md", "filled-checks/current-week-notes.md",
+                 "filled-checks/next-note.md", "filled-checks/owner-assigned.md"):
+    check((library / relative).is_file(), "Missing self-study example: " + relative)
+check("не отчет о фактическом запуске" in read(library / "results-example.md"), "Illustrative example label")
+check(not (ROOT / "presenter").exists(), "Do not bundle presenter materials")
 check(not (TEAM / "04-Tasks/risk-card-evals/demo").exists(), "Remove obsolete long-prompt walkthrough")
-entries = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/REFERENCE.md", P3 / "README.md", P3 / "AGENTS.md", TEAM / "AGENTS.md", TEAM / "00_START_HERE.md"]
-entries += list((TEAM / "04-Tasks").rglob("*.md")) + list(portable.rglob("*.md")) + list(presenter.rglob("*.md"))
-for path in entries:
+for path in ROOT.rglob("*.md"):
+    if ".git" in path.relative_to(ROOT).parts:
+        continue
     text = read(path)
-    check(re.search(r"\b(?:D01|D02|R01|S01)\b|attempts/(?:baseline|candidate)/", text) is None,
-          "Obsolete case addressing or run tree: " + label(path))
-    check("risk-card-evals/demo" not in text, "Obsolete navigation: " + label(path))
-check("Code → Download ZIP" in read(ROOT / "README.md") and "весь репозиторий" in read(P3 / "README.md"), "Complete download instructions")
-run_prompt = read(presenter / "prompts/10-run.md").split("```text\n")[1].split("\n```")[0]
-check("next-note.md" in run_prompt and all(run_prompt in read(path) for path in (P3 / "README.md", TEAM / "00_START_HERE.md")), "Slide 10 must select the second note everywhere")
-dialogs = read(presenter / "prompts/12-parallel.md")
-check(all(word in dialogs for word in ("current-week-notes.md", "next-note.md", "owner-assigned.md", "Общую таблицу пока не собирай", "диалог 1")), "Three dialogs share a series and defer collection")
-check("трех диалогов" in read(presenter / "prompts/13-collect.md"), "Collect all three dialogs")
-check("Собери результаты" in read(presenter / "prompts/13-collect.md"), "Separate collection step")
+    check(re.search(r"\b(?:D01|D02|R01|S01)\b|attempts/(?:baseline|candidate)/|presenter/|workspace-templates/|risk-card-evals/demo|слайд[а-я]* \d+", text, re.I) is None,
+          "Obsolete navigation or case naming: " + label(path))
+route = read(P3 / "README.md")
+check("Code → Download ZIP" in read(ROOT / "README.md") and "весь репозиторий" in route, "Complete download instructions")
+run_prompt = "Выполни задачу risk-card по next-note.md и запиши результат в таблицу по 04-Tasks/check-risk-card.md."
+check(run_prompt in route and run_prompt in read(TEAM / "00_START_HERE.md"), "Consistent second note selection")
+for fragment in ("current-week-notes.md", "next-note.md", "owner-assigned.md", "Общую таблицу пока не собирай",
+                 "диалог 1", "Собери результаты трех диалогов", "not-provided.md", "режиме improve", "нет Python",
+                 "handoff.md", "дополни его оценку", "Выполни задачу risk-card.", "проверьте подключение"):
+    check(fragment in route, "Practice workflow: " + fragment)
+check("Проверь критерий" in read(calibration / "README.md"), "Judge calibration prompt")
+for file in ("practices/README.md", "templates/README.md", "skills/README.md", "examples/run-log.md",
+             "context-layer/04-Tasks/meeting-question.md", "context-layer/04-Tasks/check-risk-card.md",
+             "practices/03-kompaniya/context-layer/04-Tasks/handoff.md", "skills/risk-card/README.md",
+             "skills/risk-card/task-template.md", "skills/risk-card/example/task.md", "skills/risk-card/example/note.md"):
+    check((ROOT / file).is_file(), "Missing learning material: " + file)
+for project in PROJECTS:
+    check((project / "02-Sources/source-register.md").is_file(), "Register entry: " + label(project))
+for project in (FULL, B, TEAM):
+    for client in (".agents", ".claude"):
+        for relative in ("SKILL.md", "agents/openai.yaml"):
+            same(ROOT / "skills/risk-card" / relative, project / client / "skills/risk-card" / relative)
+check(read(ROOT / "practices/01-mir/acme-mini/sources/week-note.md").splitlines()[4] == a_lines[10], "Mini quote must match original")
+check(not (MEETINGS / "02-Sources/missing.md").exists(), "Missing meeting must stay absent")
+for word in ("meeting-a.md", "meeting-b.md", "missing.md"):
+    check(word in read(MEETINGS / "04-Tasks/check.md"), "Decisions example input: " + word)
 for helper in (TEAM / ".internal/records.py", ROOT / "tools/test_eval_records.py"):
     try:
         compile(read(helper), str(helper), "exec")
