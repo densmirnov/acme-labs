@@ -219,7 +219,7 @@ check(not (TEAM / "02-Sources/inputs/not-provided.md").exists(), "Missing-source
 check((TEAM / "04-Tasks/check-risk-card.md").is_file(), "Missing short-prompt check task")
 check((P3 / "glossary.md").is_file(), "Missing practice glossary")
 
-suite_path = TEAM / "04-Tasks/risk-card-evals/suite.json"
+suite_path = TEAM / ".internal/suite.json"
 check(sorted(ROOT.rglob("suite.json")) == [suite_path], "One canonical public suite")
 suite = load_json(suite_path)
 expected_cases = {
@@ -250,30 +250,35 @@ else:
 criteria = read(TEAM / "04-Tasks/risk-card-evals/criteria.md")
 check(re.findall(r"^\| (K\d+) \|", criteria, re.M) == CRITERIA, "Criteria must define seven unchanged meanings")
 calibration = TEAM / "04-Tasks/risk-card-evals/calibration"
-payloads = {path.stem: load_json(path) for path in (calibration / "payloads").glob("*.json")}
-check(set(payloads) == {"note-and-card-a", "note-and-card-b", "card-without-note"}, "Three descriptive judge examples")
-for name, payload in payloads.items():
-    check(isinstance(payload, dict), "Invalid judge payload: " + name)
-    if not isinstance(payload, dict):
-        continue
-    check(payload.get("evaluation_id") == name and payload.get("artifact_type") == "illustrative_fixture", "Judge fixture label: " + name)
-    check(isinstance(payload.get("criteria"), list) and bool(payload["criteria"]) and payload["criteria"][0].get("criterion") == "K04" and bool(payload["criteria"][0].get("text")), "Standalone criterion in judge payload: " + name)
-    check(payload.get("criteria_version") == "1.1.0", "Judge criteria version: " + name)
-    check(payload.get("criterion_ids") == ["K04"] and not {"checks", "verdict", "expected_verdict", "answer_key"}.intersection(payload), "No answer key in payload: " + name)
-    source = payload.get("source")
-    if name == "card-without-note":
-        check(source is None, "Missing evidence must remain absent for the judge")
-    elif isinstance(source, dict):
-        filename = Path(source.get("path", "")).name
-        original = TEAM / "02-Sources/inputs" / filename if filename == "current-week-notes.md" else P3 / "materials/new-inputs" / filename
-        check(source.get("text") == read(original), "Judge source exact copy: " + name)
+# The three judge exercises are plain, self-contained Markdown. Their key stays separate.
+examples = calibration / "examples"
+check(sorted(p.name for p in examples.iterdir()) == ["1.md", "2.md", "3.md"], "Three judge exercises")
+cards = []
+for number, original in enumerate((TEAM / "02-Sources/inputs/current-week-notes.md", P3 / "materials/new-inputs/next-note.md", None), 1):
+    example = read(examples / f"{number}.md")
+    task, sep, card = example.partition("## Карточка риска")
+    cards.append(card)
+    check(bool(sep and card) and "## Критерий" in task and "кто отвечает" in task, f"Standalone judge exercise {number}")
+    check("answer-key" not in example and not re.search(r"(?im)^(?:#+ )?(?:ответ|оценка|вердикт|разбор)\b", example), f"Answer leak in exercise {number}")
+    check(all(f"### {heading}" in card for heading in ("Риск", "Основание", "Возможное последствие", "Следующий шаг")), f"Card fields {number}")
+    if original:
+        quoted = [line[1:].removeprefix(" ") for line in task.splitlines() if line.startswith(">")]
+        check(quoted == read(original).splitlines(), f"Original judge source {number}")
     else:
-        check(False, "Judge source not found: " + name)
-if all(isinstance(payloads.get(name), dict) for name in ("note-and-card-a", "card-without-note")):
-    check(payloads["note-and-card-a"].get("output") == payloads["card-without-note"].get("output"), "Missing-evidence example uses same card")
+        check("## Исходная заметка" not in task and ">" not in task, "Missing source stays absent")
+check(cards[0] == cards[2], "Same card with and without source")
 key = read(calibration / "answer-key.md")
-for name, verdict in (("note-and-card-a", "pass"), ("note-and-card-b", "fail"), ("card-without-note", "insufficient_data")):
-    check(f"| {name} | `{verdict}` |" in key, "Judge key: " + name)
+for number, verdict in enumerate(("Критерий выполнен", "Есть ошибка", "Недостаточно данных"), 1):
+    check(f"| [{number}](examples/{number}.md) | {verdict} |" in key, f"Judge key {number}")
+check(not list((TEAM / "04-Tasks").rglob("*.json")), "Keep machine files out of task examples")
+checks_dir = ROOT / "presenter/practice-03/filled-checks"
+for num, name in enumerate(("current-week-notes.md", "next-note.md", "owner-assigned.md"), 1):
+    body = read(checks_dir / name)
+    check(f"Заметка {num} из 3" in body and "## Ожидаемый результат" in body and "Пример ошибки" in body, "Complete check " + name)
+    source = TEAM / "02-Sources/inputs" / name if num == 1 else P3 / "materials/new-inputs" / name
+    quote = re.search(r"^> (.+)$", body, re.M)
+    check(bool(quote and quote[1] in read(source)), "Verbatim example quote " + name)
+    check(len(re.findall(r"^\| [А-Я]", body, re.M)) == 8, "Seven criteria plus heading " + name)
 
 # Participant task files contain no runnable Python helpers.
 check(not list((TEAM / "04-Tasks").rglob("*.py")), "Keep executable helpers out of participant task materials")

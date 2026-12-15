@@ -89,7 +89,7 @@ def start(args):
     procedure = inside(PROJECT / args.procedure)
     shared = [PROJECT / "AGENTS.md", PROJECT / "04-Tasks/risk-card.md", procedure,
               PROJECT / "04-Tasks/check-risk-card.md", Path(__file__),
-              EVALS / "criteria.md", EVALS / "suite.json",
+              EVALS / "criteria.md", PROJECT / ".internal/suite.json",
               PROJECT / "01-Context/reference/roles.md", PROJECT / "01-Context/reference/practice-3.md"]
     instructions = [snapshot(path) for path in dict.fromkeys(shared)]
     protected = {str(path.relative_to(PROJECT)): digest(path.read_bytes())
@@ -236,11 +236,11 @@ def collect(args):
     conditions = read_json(folder / "conditions.json")
     # Use the suite pinned before execution, not a later editable copy.
     suite = json.loads(next(item["text"] for item in conditions["instructions"]
-                            if item["path"].endswith("risk-card-evals/suite.json")))
+                            if item["path"] in (".internal/suite.json", "04-Tasks/risk-card-evals/suite.json")))
     required_by_source = {Path(case["source"]).name: case["mandatory_checks"] for case in suite["cases"]}
     statuses = {"pass": "выполнены", "fail": "есть ошибка", "insufficient_data": "не все проверено"}
     rows = ["# Результаты проверки", "", f"Версия: {conditions['version_label']}. Один запуск на источник.",
-            "Условия и точные копии входов сохранены в [conditions.json](conditions.json).", "",
+            "Откройте ответ в таблице. Ниже для каждой заметки приведены оценки по критериям и пояснения.", "",
             "| Источник | Выполнение | Критерии | Результат и оценка | Что осталось проверить |",
             "| --- | --- | --- | --- | --- |"]
     details = []
@@ -269,10 +269,15 @@ def collect(args):
                 verdict = "fail"
                 unverified = "Изменились вход или прежние файлы; " + unverified
             result_link = f"[ответ]({slug}-result.md)"
-            links = result_link + f", [параметры]({slug}-run.json)" + (f", [оценка]({slug}-assessment.json)" if assessment_path.is_file() else "")
+            links = result_link + (", оценка ниже" if assessment_path.is_file() else "")
             execution = {"completed": "завершено", "stopped": "остановлено", "error": "ошибка инструмента"}[run["execution_status"]]
             rows.append(f"| {name} | {execution} | {statuses[verdict]} | {links} | {cell(unverified)} |")
-            details.extend(["", f"## {name}", "", "| Критерий | Оценка | Объяснение и свидетельство |", "| --- | --- | --- |"])
+            model = run.get("model")
+            settings = run.get("settings")
+            model = "не указана" if not model or model == "unknown" else cell(model)
+            settings = "не указаны" if not settings or settings == "unknown" else cell(settings)
+            details.extend(["", f"## {name}", "", f"Модель — {model}. Настройки — {settings}.", "",
+                            "| Критерий | Оценка | Объяснение и свидетельство |", "| --- | --- | --- |"])
             for key in required:
                 check = by_id.get(key)
                 if check:

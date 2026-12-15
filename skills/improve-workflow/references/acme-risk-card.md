@@ -8,7 +8,7 @@
 | Рабочая задача | 04-Tasks/risk-card.md |
 | Процедура | .agents/skills/risk-card/SKILL.md или идентичная .claude/skills/risk-card/SKILL.md |
 | Порядок проверки и записи | 04-Tasks/check-risk-card.md |
-| Примеры и критерии | 04-Tasks/risk-card-evals/suite.json и criteria.md |
+| Примеры и критерии | 04-Tasks/risk-card-evals/README.md и 04-Tasks/risk-card-evals/criteria.md. Список для автоматической проверки — .internal/suite.json |
 | Инструкция оценщику | 04-Tasks/risk-card-evals/judge-prompt.md |
 | Проверка оценщика | 04-Tasks/risk-card-evals/calibration/README.md |
 | Сохраненные серии | 05-Runs/check-NN/ |
