@@ -314,7 +314,11 @@ for path in entries:
           "Obsolete case addressing or run tree: " + label(path))
     check("risk-card-evals/demo" not in text, "Obsolete navigation: " + label(path))
 check("Code → Download ZIP" in read(ROOT / "README.md") and "весь репозиторий" in read(P3 / "README.md"), "Complete download instructions")
-check("общую таблицу пока не собирай" in read(presenter / "prompts/12-parallel.md"), "Parallel workers do not build the common table")
+run_prompt = read(presenter / "prompts/10-run.md").split("```text\n")[1].split("\n```")[0]
+check("next-note.md" in run_prompt and all(run_prompt in read(path) for path in (P3 / "README.md", TEAM / "00_START_HERE.md")), "Slide 10 must select the second note everywhere")
+dialogs = read(presenter / "prompts/12-parallel.md")
+check(all(word in dialogs for word in ("current-week-notes.md", "next-note.md", "owner-assigned.md", "Общую таблицу пока не собирай", "диалог 1")), "Three dialogs share a series and defer collection")
+check("трех диалогов" in read(presenter / "prompts/13-collect.md"), "Collect all three dialogs")
 check("Собери результаты" in read(presenter / "prompts/13-collect.md"), "Separate collection step")
 for helper in (TEAM / ".internal/records.py", ROOT / "tools/test_eval_records.py"):
     try:
